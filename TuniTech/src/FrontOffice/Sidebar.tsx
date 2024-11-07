@@ -1,6 +1,15 @@
 import React from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Home, User, GalleryVerticalEnd, Search } from "lucide-react";
+import {
+  Home,
+  User,
+  GalleryVerticalEnd,
+  Search,
+  Briefcase,
+  FileText,
+  Calendar,
+  Bell,
+} from "lucide-react";
 import authService from "../services/Auth/authServices";
 import JobOffer from "./Joboffer"; // Make sure this matches the filename
 
@@ -32,10 +41,10 @@ import {
 // Define the navigation items
 const navItems = [
   { icon: Home, label: "Dashboard", href: "/home" },
-  //   { icon: Briefcase, label: "Job Offers", href: "/job-offers" },
-  //   { icon: FileText, label: "Applications", href: "/applications" },
-  //   { icon: Calendar, label: "Interviews", href: "/interviews" },
-  //   { icon: Bell, label: "Notifications", href: "/notifications" },
+  // { icon: Briefcase, label: "Job Offers", href: "/job-offers" },
+  // { icon: FileText, label: "Applications", href: "/applications" },
+  // { icon: Calendar, label: "Interviews", href: "/interviews" },
+  // { icon: Bell, label: "Notifications", href: "/notifications" },
   { icon: User, label: "Profile", href: "/profile" },
 ];
 
