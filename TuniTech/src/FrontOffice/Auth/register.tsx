@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Button } from "@/components/ui/button"
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ConfettiButton } from "@/components/ui/confetti";
 import {
   Card,
   CardContent,
@@ -9,56 +9,119 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import authService from "../../services/Auth/authServices";
+import { useNavigate } from "react-router-dom"; // Import useNavigate for React Router v6
+
+// Helper function for validating the phone number format
+const validatePhone = (phone: string) => {
+  const phoneRegex = /^[0-9]{10}$/;
+  return phoneRegex.test(phone);
+};
+
+// Helper function to check if the user is over 18
+const isAdult = (dob: string) => {
+  const birthDate = new Date(dob);
+  const today = new Date();
+  const age = today.getFullYear() - birthDate.getFullYear();
+  const monthDifference = today.getMonth() - birthDate.getMonth();
+  return age > 18 || (age === 18 && monthDifference >= 0);
+};
 
 function RegisterComponent() {
   const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-    firstName: '',
-    lastName: '',
-    dob: '',
-    gender: '',
-    phone: '',
-    address: ''
-  })
+    email: "",
+    password: "",
+    firstName: "",
+    lastName: "",
+    dob: "",
+    gender: "",
+    phone: "",
+    address: "",
+  });
+
+  const [errors, setErrors] = useState<any>({});
+  const navigate = useNavigate(); // Initialize the navigate function
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
-  }
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
 
   const handleGenderChange = (value: string) => {
-    setFormData(prev => ({ ...prev, gender: value }))
-  }
+    setFormData((prev) => ({ ...prev, gender: value }));
+  };
+
+  const validateForm = () => {
+    const newErrors: any = {};
+    const {
+      email,
+      password,
+      firstName,
+      lastName,
+      dob,
+      gender,
+      phone,
+      address,
+    } = formData;
+
+    if (!firstName) newErrors.firstName = "First name is required";
+    if (!lastName) newErrors.lastName = "Last name is required";
+    if (!email) {
+      newErrors.email = "Email is required";
+    } else if (!/\S+@\S+\.\S+/.test(email)) {
+      newErrors.email = "Email is invalid";
+    }
+    if (!password) newErrors.password = "Password is required";
+    else if (password.length < 6)
+      newErrors.password = "Password must be at least 6 characters";
+    if (!dob || !isAdult(dob))
+      newErrors.dob = "You must be at least 18 years old";
+    if (!gender) newErrors.gender = "Gender is required";
+    if (!phone) newErrors.phone = "Phone number is required";
+    else if (!validatePhone(phone))
+      newErrors.phone = "Phone number must be 10 digits";
+    if (!address) newErrors.address = "Address is required";
+
+    return newErrors;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
+
+    const formErrors = validateForm();
+    setErrors(formErrors);
+
+    if (Object.keys(formErrors).length > 0) {
+      return; // Prevent form submission if there are validation errors
+    }
+
     try {
       const message = await authService.register(formData);
-      if (message === "User registered successfully") {
-        alert("SubAdmin ajouté avec succès");
-        window.location.href = "/login";
+      if (message === "User created") {
+        navigate("/home");
       } else {
         alert(message);
       }
-    }
-    catch (error) {
-      console.error(error)
+    } catch (error) {
+      console.error(error);
     }
 
-    console.log('Registration submitted:', formData)
-  }
+    console.log("Registration submitted:", formData);
+  };
 
   return (
     <div className="flex h-screen w-full items-center justify-center px-4">
       <Card className="mx-auto max-w-sm">
         <CardHeader>
-          <CardTitle className="text-2xl">Login</CardTitle>
-          <CardDescription>
-            Enter your email below to login to your account
-          </CardDescription>
+          <CardTitle className="text-2xl">Register</CardTitle>
+          <CardDescription>Create your account below</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -79,6 +142,9 @@ function RegisterComponent() {
                     value={formData.firstName}
                     onChange={handleChange}
                   />
+                  {errors.firstName && (
+                    <p className="text-sm text-red-600">{errors.firstName}</p>
+                  )}
                 </div>
                 <div>
                   <Label
@@ -95,6 +161,9 @@ function RegisterComponent() {
                     value={formData.lastName}
                     onChange={handleChange}
                   />
+                  {errors.lastName && (
+                    <p className="text-sm text-red-600">{errors.lastName}</p>
+                  )}
                 </div>
               </div>
               <div>
@@ -113,6 +182,9 @@ function RegisterComponent() {
                   value={formData.email}
                   onChange={handleChange}
                 />
+                {errors.email && (
+                  <p className="text-sm text-red-600">{errors.email}</p>
+                )}
               </div>
               <div>
                 <Label
@@ -130,6 +202,9 @@ function RegisterComponent() {
                   value={formData.password}
                   onChange={handleChange}
                 />
+                {errors.password && (
+                  <p className="text-sm text-red-600">{errors.password}</p>
+                )}
               </div>
               <div>
                 <Label
@@ -146,6 +221,9 @@ function RegisterComponent() {
                   value={formData.dob}
                   onChange={handleChange}
                 />
+                {errors.dob && (
+                  <p className="text-sm text-red-600">{errors.dob}</p>
+                )}
               </div>
               <div>
                 <Label
@@ -166,6 +244,9 @@ function RegisterComponent() {
                     <SelectItem value="Female">Female</SelectItem>
                   </SelectContent>
                 </Select>
+                {errors.gender && (
+                  <p className="text-sm text-red-600">{errors.gender}</p>
+                )}
               </div>
               <div>
                 <Label
@@ -183,6 +264,9 @@ function RegisterComponent() {
                   value={formData.phone}
                   onChange={handleChange}
                 />
+                {errors.phone && (
+                  <p className="text-sm text-red-600">{errors.phone}</p>
+                )}
               </div>
               <div>
                 <Label
@@ -199,14 +283,17 @@ function RegisterComponent() {
                   value={formData.address}
                   onChange={handleChange}
                 />
+                {errors.address && (
+                  <p className="text-sm text-red-600">{errors.address}</p>
+                )}
               </div>
               <div>
-                <Button
+                <ConfettiButton
                   type="submit"
                   className="w-full bg-purple-600 hover:bg-purple-700"
                 >
                   Register
-                </Button>
+                </ConfettiButton>
               </div>
             </form>
             <p className="mt-4 text-center text-sm text-gray-600">
@@ -224,4 +311,5 @@ function RegisterComponent() {
     </div>
   );
 }
+
 export default RegisterComponent;

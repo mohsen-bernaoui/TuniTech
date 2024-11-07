@@ -16,11 +16,42 @@ function LoginComponent() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
   const navigate = useNavigate(); // Used for navigation after successful login
+
+  // Email validation helper function
+  const validateEmail = (email: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
+  // Password validation helper function
+  const validatePassword = (password: string) => {
+    return password.length >= 6; // Password must be at least 6 characters long
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError(null); // Clear previous error messages
+
+    // Reset error messages
+    setError(null);
+    setEmailError("");
+    setPasswordError("");
+
+    // Validate inputs
+    let valid = true;
+    if (!validateEmail(email)) {
+      setEmailError("Please enter a valid email address.");
+      valid = false;
+    }
+    if (!validatePassword(password)) {
+      setPasswordError("Password must be at least 6 characters.");
+      valid = false;
+    }
+
+    if (!valid) return; // Prevent submission if validation fails
+
     try {
       const { token } = await authService.login(email, password);
       if (token) {
@@ -29,6 +60,19 @@ function LoginComponent() {
       }
     } catch (error) {
       console.error("Login error:", error);
+
+      // Show specific error message based on the error
+      if (error.response && error.response.status === 401) {
+        // 401 means Unauthorized (incorrect credentials)
+        setError("Invalid email or password. Please try again.");
+      } else if (error.response && error.response.status === 500) {
+        // 500 means Internal Server Error (server issue)
+        setError(
+          "There was a problem with the server. Please try again later."
+        );
+      } else {
+        setError("An unexpected error occurred. Please try again.");
+      }
     }
   };
 
@@ -51,8 +95,10 @@ function LoginComponent() {
                 placeholder="m@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                required
               />
+              {emailError && (
+                <p className="text-sm text-red-600">{emailError}</p>
+              )}
             </div>
             <div className="grid gap-2">
               <div className="flex items-center">
@@ -70,8 +116,10 @@ function LoginComponent() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                required
               />
+              {passwordError && (
+                <p className="text-sm text-red-600">{passwordError}</p>
+              )}
             </div>
             {error && <p className="text-sm text-red-600">{error}</p>}
             <Button type="submit" className="w-full">
