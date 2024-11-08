@@ -1,20 +1,36 @@
-import React from "react";
-import { Outlet } from "react-router-dom";
+import React, { useState } from "react";
+import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
+import { Outlet } from "react-router-dom";
 
-const SidebarLayout = () => {
+const Layout = () => {
+  const [isSidebarVisible, setIsSidebarVisible] = useState(true);
+
+  const toggleSidebar = () => {
+    setIsSidebarVisible(!isSidebarVisible);
+  };
+
   return (
-    <div className="flex">
-      <div className="w-64 fixed h-full">
+    <div className="flex h-screen bg-gray-50">
+      <Navbar toggleSidebar={toggleSidebar} />
+      
+      {/* Sidebar with visibility control */}
+      <div className={`fixed left-0 top-0 h-full transition-transform duration-300 ease-in-out ${
+        isSidebarVisible ? 'translate-x-0' : '-translate-x-full'
+      }`}>
         <Sidebar />
       </div>
-      <main className="flex-1 ml-64">
-        <div className="p-4">
+
+      {/* Main content */}
+      <div className={`flex-1 overflow-auto pt-16 transition-all duration-300 ease-in-out ${
+        isSidebarVisible ? 'md:ml-64' : 'ml-0'
+      }`}>
+        <div className="container mx-auto p-4">
           <Outlet />
         </div>
-      </main>
+      </div>
     </div>
   );
 };
 
-export default SidebarLayout;
+export default Layout;

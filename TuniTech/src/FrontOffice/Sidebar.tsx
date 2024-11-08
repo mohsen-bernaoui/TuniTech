@@ -1,5 +1,15 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Home, User, GalleryVerticalEnd, Search, Group } from "lucide-react";
+import {
+  Home,
+  User,
+  GalleryVerticalEnd,
+  Search,
+  Briefcase,
+  FileText,
+  Calendar,
+  Bell,
+  Group,
+} from "lucide-react";
 import authService from "../services/Auth/authServices";
 import { Label } from "@/components/ui/label";
 import {
@@ -18,6 +28,10 @@ import {
 const navItems = [
   { icon: Home, label: "Dashboard", href: "/home" },
   { icon: Group, label: "Candidates", href: "/candidates" },
+  { icon: Briefcase, label: "Job Offers", href: "/job-offers" },
+  { icon: FileText, label: "Applications", href: "/applications" },
+  { icon: Calendar, label: "Interviews", href: "/interviews" },
+  { icon: Bell, label: "Notifications", href: "/notifications" },
   { icon: User, label: "Profile", href: "/profile" },
 ];
 
@@ -32,7 +46,7 @@ function Sidebars() {
 
   return (
     <SidebarProvider>
-      <Sidebar>
+      <Sidebar className="mt-20">
         <SidebarHeader>
           <SidebarMenu>
             <SidebarMenuItem>

@@ -28,9 +28,12 @@ connectDB();
 app.use(bodyParser.json());
 app.use(cookieParser());
 
-// Routes
+//Auth Routes
 const AuthRoutes = require("./routes/AuthRoutes");
 app.use("/Auth", AuthRoutes);
+//Job Routes
+const JobsRoutes = require("./routes/JobsRoutes");
+app.use("/Jobs", JobsRoutes);
 
 const candidateRoutes = require("./routes/CandidateRoutes");
 app.use("/Candidates", candidateRoutes);
