@@ -1,6 +1,12 @@
+const mongoose = require("mongoose");
+
 const candidateSchema = new mongoose.Schema(
   {
-    userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" , required: true},
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
     status: {
       type: String,
       enum: ["new", "in review", "interview", "hired", "rejected"],
