@@ -65,7 +65,20 @@ const archiveJob = async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 };
-
+// Archive a job instead of deleting it
+const unarchiveJob = async (req, res) => {
+  try {
+    const archivedJob = await Job.findByIdAndUpdate(
+      req.params.id,
+      { archived: false },
+      { new: false }
+    );
+    if (!archivedJob) return res.status(404).json({ message: "Job not found" });
+    res.status(200).json({ message: "Job archived successfully", archivedJob });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
 // Get Archived jobs
 const getArchivedJobs = async (req, res) => {
   try {
@@ -83,4 +96,5 @@ module.exports = {
   updateJob,
   archiveJob,
   getArchivedJobs,
+  unarchiveJob,
 };
