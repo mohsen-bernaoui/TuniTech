@@ -1,10 +1,10 @@
-import Layout from "./Layout";
+import JobOffer from './Joboffer';
 
 function HomePage() {
   return (
-    <Layout>
-     
-    </Layout>
+    <div>
+      <JobOffer />
+    </div>
   );
 }
 

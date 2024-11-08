@@ -5,14 +5,8 @@ import {
   User,
   GalleryVerticalEnd,
   Search,
-  Briefcase,
-  FileText,
-  Calendar,
-  Bell,
 } from "lucide-react";
 import authService from "../services/Auth/authServices";
-import JobOffer from "./Joboffer"; // Make sure this matches the filename
-
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -30,32 +24,26 @@ import {
   SidebarGroupContent,
   SidebarHeader,
   SidebarInput,
-  SidebarInset,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarTrigger,
 } from "@/components/ui/sidebar";
 
-// Define the navigation items
 const navItems = [
   { icon: Home, label: "Dashboard", href: "/home" },
-  // { icon: Briefcase, label: "Job Offers", href: "/job-offers" },
-  // { icon: FileText, label: "Applications", href: "/applications" },
-  // { icon: Calendar, label: "Interviews", href: "/interviews" },
-  // { icon: Bell, label: "Notifications", href: "/notifications" },
   { icon: User, label: "Profile", href: "/profile" },
 ];
 
 function Sidebars() {
-  const location = useLocation(); // Get the current route path
-  const navigate = useNavigate(); // Hook to navigate programmatically
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const handleLogout = () => {
-    authService.logout(); // Calls the logout function from authService
-    navigate("/login"); // Redirect to the login page after logout
+    authService.logout();
+    navigate("/login");
   };
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -95,14 +83,13 @@ function Sidebars() {
         <SidebarContent>
           <SidebarGroup>
             <SidebarMenu>
-              {/* Render the navigation items */}
               {navItems.map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <Link to={item.href}>
                     <SidebarMenuButton
                       className={`flex items-center px-5 py-3 text-gray-700 hover:bg-gray-200 ${
                         location.pathname === item.href ? "bg-gray-200" : ""
-                      }`} // Apply active link class
+                      }`}
                     >
                       <item.icon className="w-5 h-5 mr-3" />
                       {item.label}
@@ -123,30 +110,6 @@ function Sidebars() {
           </div>
         </SidebarContent>
       </Sidebar>
-
-      {/* Main content area */}
-      <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
-          <SidebarTrigger className="-ml-1" />
-          <Separator orientation="vertical" className="mr-2 h-4" />
-          <Breadcrumb>
-            <BreadcrumbList>
-              <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbLink href="#">
-                  Building Your Application
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator className="hidden md:block" />
-              <BreadcrumbItem>
-                <BreadcrumbPage>Data Fetching</BreadcrumbPage>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
-        </header>
-        <div className="flex flex-1 flex-col gap-4 p-4">
-          <JobOffer />
-        </div>
-      </SidebarInset>
     </SidebarProvider>
   );
 }

@@ -1,15 +1,18 @@
-// src/components/Layouts/SidebarLayout.tsx
 import React from "react";
-import Sidebar from "./Sidebar"; // Import your Sidebar component
-import { Outlet } from "react-router-dom"; // Outlet renders nested routes
+import { Outlet } from "react-router-dom";
+import Sidebar from "./Sidebar";
 
 const SidebarLayout = () => {
   return (
-    <div style={{ display: "flex" }}>
-      <Sidebar />
-      <div style={{ flex: 1, padding: "20px" }}>
-        <Outlet /> {/* This renders the child route */}
+    <div className="flex">
+      <div className="w-64 fixed h-full">
+        <Sidebar />
       </div>
+      <main className="flex-1 ml-64">
+        <div className="p-4">
+          <Outlet />
+        </div>
+      </main>
     </div>
   );
 };
