@@ -5,6 +5,10 @@ import {
   User,
   GalleryVerticalEnd,
   Search,
+  Briefcase,
+  FileText,
+  Calendar,
+  Bell,
 } from "lucide-react";
 import authService from "../services/Auth/authServices";
 import {
@@ -14,6 +18,8 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
+
+
 } from "@/components/ui/breadcrumb";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -32,6 +38,10 @@ import {
 
 const navItems = [
   { icon: Home, label: "Dashboard", href: "/home" },
+  { icon: Briefcase, label: "Job Offers", href: "/job-offers" },
+  { icon: FileText, label: "Applications", href: "/applications" },
+  { icon: Calendar, label: "Interviews", href: "/interviews" },
+  { icon: Bell, label: "Notifications", href: "/notifications" },
   { icon: User, label: "Profile", href: "/profile" },
 ];
 
@@ -46,7 +56,7 @@ function Sidebars() {
 
   return (
     <SidebarProvider>
-      <Sidebar>
+      <Sidebar className="mt-20">
         <SidebarHeader>
           <SidebarMenu>
             <SidebarMenuItem>
