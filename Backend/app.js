@@ -32,4 +32,7 @@ app.use(cookieParser());
 const AuthRoutes = require("./routes/AuthRoutes");
 app.use("/Auth", AuthRoutes);
 
+const candidateRoutes = require("./routes/CandidateRoutes");
+app.use("/Candidates", candidateRoutes);
+
 module.exports = app;

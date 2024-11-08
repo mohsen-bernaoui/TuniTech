@@ -1,22 +1,7 @@
-import React from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import {
-  Home,
-  User,
-  GalleryVerticalEnd,
-  Search,
-} from "lucide-react";
+import { Home, User, GalleryVerticalEnd, Search, Group } from "lucide-react";
 import authService from "../services/Auth/authServices";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import {
   Sidebar,
   SidebarContent,
@@ -32,6 +17,7 @@ import {
 
 const navItems = [
   { icon: Home, label: "Dashboard", href: "/home" },
+  { icon: Group, label: "Candidates", href: "/candidates" },
   { icon: User, label: "Profile", href: "/profile" },
 ];
 

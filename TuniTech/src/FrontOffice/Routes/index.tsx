@@ -1,14 +1,17 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
-import SidebarLayout from '../Layout';
-import Profile from '../Candidate/Profile';
-import LoginComponent from '../Auth/login';
-import RegisterComponent from '../Auth/register';
-import HomePage from '../Homepage';
-import ProtectedRoute from './ProtectedRoute';
+import { createBrowserRouter, Navigate } from "react-router-dom";
+import SidebarLayout from "../Layout";
+import Profile from "../Candidate/Profile";
+import LoginComponent from "../Auth/login";
+import RegisterComponent from "../Auth/register";
+import HomePage from "../Homepage";
+import ProtectedRoute from "./ProtectedRoute";
+import CandidateManagement from "../Candidate/CandidateManagement";
+import CandidateProfile from "../Candidate/CandidateDetails";
+import CandidateForm from "../Candidate/CandidateForm";
 
 const router = createBrowserRouter([
   {
-    path: '/',
+    path: "/",
     element: (
       <ProtectedRoute>
         <SidebarLayout />
@@ -16,31 +19,47 @@ const router = createBrowserRouter([
     ),
     children: [
       {
-        path: '/',
-        element: <Navigate to="/home" />
+        path: "/",
+        element: <Navigate to="/home" />,
       },
       {
-        path: '/home',
-        element: <HomePage />
+        path: "/home",
+        element: <HomePage />,
       },
       {
-        path: '/profile',
-        element: <Profile />
-      }
-    ]
+        path: "/candidates",
+        element: <CandidateManagement />,
+      },
+      {
+        path: "/candidates/new",
+        element: <CandidateForm />,
+      },
+      {
+        path: "/candidates/:id",
+        element: <CandidateProfile />,
+      },
+      {
+        path: "/candidates/:id/edit",
+        element: <CandidateForm />,
+      },
+      {
+        path: "/profile",
+        element: <Profile />,
+      },
+    ],
   },
   {
-    path: '/login',
-    element: <LoginComponent />
+    path: "/login",
+    element: <LoginComponent />,
   },
   {
-    path: '/register',
-    element: <RegisterComponent />
+    path: "/register",
+    element: <RegisterComponent />,
   },
   {
-    path: '*',
-    element: <Navigate to="/home" />
-  }
+    path: "*",
+    element: <Navigate to="/home" />,
+  },
 ]);
 
 export default router;
