@@ -19,6 +19,9 @@ router.put("/:id", authenticate, isAdmin, jobController.updateJob);
 // Route to archive a job by ID instead of deleting it (admin only)
 router.patch("/:id/archive", authenticate, isAdmin, jobController.archiveJob);
 
+//Route to unarchive a job by ID (admin only)
+router.patch("/:id/unarchive", authenticate, isAdmin, jobController.unarchiveJob);
+
 //Route to get archived jobs (admin only)
 router.get("/archived", authenticate, isAdmin, jobController.getArchivedJobs);
 
