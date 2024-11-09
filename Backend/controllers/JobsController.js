@@ -1,6 +1,7 @@
 // jobController.js
 const Job = require("../models/Job");
-
+const Candidate = require("../models/Candidate");
+const jwt = require("jsonwebtoken");
 // Get all non-archived jobs
 const getAllJobs = async (req, res) => {
   try {
@@ -25,11 +26,8 @@ const createJob = async (req, res) => {
 // Get a single job by ID
 const getJobById = async (req, res) => {
   try {
-    //find job by id and populate candidatesApplied and not archived
-    const job = await Job.findById(req.params.id).populate({
-      path: "candidatesApplied",
-      match: { archived: false },
-    });
+    //find job by id and and not archived
+    const job = await Job.findOne({ _id: req.params.id, archived: false });
     if (!job) return res.status(404).json({ message: "Job not found" });
     res.status(200).json(job);
   } catch (error) {
@@ -88,7 +86,85 @@ const getArchivedJobs = async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 };
+// Apply for a job
+const applyForJob = async (req, res) => {
+  try {
+    // Find the job based on the job ID passed in the request parameters
+    const job = await Job.findById(req.params.id, { archived: false });
+    if (!job) return res.status(404).json({ message: "Job not found" });
 
+    // Get the token from the authorization header
+    const token = req.headers.authorization;
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    // Find the candidate using the decoded user ID
+    let candidate = await Candidate.findOne({
+      userId: decoded.id,
+      archived: false, // Ensure candidate is not archived
+    });
+
+    // If the candidate does not exist, create a new candidate
+    if (!candidate) {
+      candidate = new Candidate({
+        userId: decoded.id,
+        status: "new", // Set candidate status as new
+        archived: false, // Ensure candidate is not archived
+        // Add other necessary fields, such as name, email, etc. depending on your schema
+      });
+      await candidate.save(); // Save the new candidate to the database
+    }
+
+    // Check if the candidate has already applied to this job
+    if (candidate.jobsApplied.includes(job._id)) {
+      return res
+        .status(400)
+        .json({ message: "You have already applied for this job" });
+    }
+
+    // Ensure uniqueness using addToSet to avoid duplicates
+    candidate.jobsApplied.push(job._id); // Add the job ID to the candidate's jobsApplied
+    job.candidatesApplied.push(candidate._id); // Add the candidate ID to the job's candidatesApplied
+
+    // Save both the candidate and the job after updating
+    await candidate.save();
+    await job.save();
+
+    // Respond with a success message
+    res.status(200).json({ message: "Applied for job successfully" });
+  } catch (error) {
+    // Catch any error and send an internal server error response
+    console.log(error);
+    res.status(500).json({ error: error.message });
+  }
+};
+// Check if Candidate has already applied for the job
+const checkIfApplied = async (req, res) => {
+  try {
+    // Get the token from the authorization header
+    const token = req.headers.authorization;
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    // Find the candidate using the decoded user ID
+    const candidate = await Candidate.findOne({
+      userId: decoded.id,
+      archived: false, // Ensure candidate is not archived
+    });
+
+    // Find the job based on the job ID passed in the request parameters
+    const job = await Job.findById(req.params.id, { archived: false });
+
+    // Check if the candidate has already applied to this job
+    if (candidate.jobsApplied.includes(job._id)) {
+      return res.status(200).json({ applied: true });
+    }
+
+    // If the candidate has not applied, return false
+    res.status(200).json({ applied: false });
+  } catch (error) {
+    // Catch any error and send an internal server error response
+    res.status(500).json({ error: error.message });
+  }
+};
 module.exports = {
   getAllJobs,
   createJob,
@@ -97,4 +173,6 @@ module.exports = {
   archiveJob,
   getArchivedJobs,
   unarchiveJob,
+  applyForJob,
+  checkIfApplied,
 };

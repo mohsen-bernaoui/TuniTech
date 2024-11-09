@@ -1,4 +1,4 @@
-import JobOffer from './Joboffer';
+import JobOffer from './Jobs/ListJobs/Joboffer';
 
 function HomePage() {
   return (

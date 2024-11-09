@@ -6,8 +6,11 @@ const jobSchema = new mongoose.Schema(
     description: { type: String, required: true },
     requirements: { type: String },
     salary: { type: Number },
-    priority: { type: Boolean, default: false },
+    priority: { type: String, enum: ["low", "medium", "high"] },
+    location : { type: String },
+    type: { type: String, enum: ["full-time", "part-time", "contract"] },
     expirationDate: { type: Date },
+    postedOn: { type: Date, default: Date.now },
     status: { type: String, enum: ["open", "closed"], default: "open" },
     candidatesApplied: [
       { type: mongoose.Schema.Types.ObjectId, ref: "Candidate" },

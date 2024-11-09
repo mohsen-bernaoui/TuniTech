@@ -1,5 +1,4 @@
 const User = require("../models/User");
-const bcrypt = require("bcryptjs");
 const isAdmin = async (req, res, next) => {
   try {
     const token = req.headers.authorization;

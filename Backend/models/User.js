@@ -8,6 +8,7 @@ const userSchema = new mongoose.Schema(
     lastName: { type: String, required: true },
     dob: { type: Date, required: true },
     gender: { type: String, enum: ["Male", "Female"], required: true },
+    status: { type: String, enum: ["Active", "Inactive"], default: "Active" , required: true},
     role: {
       type: String,
       enum: ["Admin", "Candidate"],

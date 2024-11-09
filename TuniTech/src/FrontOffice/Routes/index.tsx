@@ -8,7 +8,7 @@ import ProtectedRoute from "./ProtectedRoute";
 import CandidateManagement from "../Candidate/CandidateManagement";
 import CandidateProfile from "../Candidate/CandidateDetails";
 import CandidateForm from "../Candidate/CandidateForm";
-
+import JobDetails from "../Jobs/ListJobsById/JobofferById";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -45,6 +45,10 @@ const router = createBrowserRouter([
       {
         path: "/profile",
         element: <Profile />,
+      },
+      {
+        path: "jobs/:id",
+        element: <JobDetails />,
       },
     ],
   },
