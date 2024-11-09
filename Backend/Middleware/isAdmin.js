@@ -1,7 +1,7 @@
 const User = require("../models/User");
 const isAdmin = async (req, res, next) => {
   try {
-    const token = req.headers.authorization;
+    const token = req.cookies.refreshToken;
     if (!token) {
       return res.status(401).json({ message: "Unauthorized" });
     }
