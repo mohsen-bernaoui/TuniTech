@@ -1,56 +1,154 @@
-import React from "react";
-import { Menu } from "lucide-react";
+"use client";
+import React, { useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuTrigger,
+  NavigationMenuList,
+} from "@/components/ui/navigation-menu";
 import SvgComponent from "./Ressources/Others/SvgComponent";
-import { Link, useLocation } from "react-router-dom";
-import { Home, User, Briefcase, FileText, Calendar, Bell } from "lucide-react";
+import { Menu, MoveRight, X } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router-dom"; // Ensure this is imported correctly for routing
 
-const navItems = [
-  { icon: Home, label: "Dashboard", href: "/home" },
-  { icon: Briefcase, label: "Job Offers", href: "/job-offers" },
-  { icon: FileText, label: "Applications", href: "/applications" },
-  { icon: Calendar, label: "Interviews", href: "/interviews" },
-  { icon: Bell, label: "Notifications", href: "/notifications" },
-];
-
+import { set } from "react-hook-form";
 function Navbar({ toggleSidebar }) {
-  const location = useLocation();
+ 
+  const navigationItems = [
+    { title: "Home", to: "/home" },
+    { title: "Candidates", to: "/candidates" },
+    {
+      title: "Product",
+      description: "Managing a small business today is already tough.",
+      items: [
+        { title: "Reports", to: "/reports" },
+        { title: "Statistics", to: "/statistics" },
+        { title: "Dashboards", to: "/dashboards" },
+        { title: "Recordings", to: "/recordings" },
+      ],
+    },
+    {
+      title: "Company",
+      description: "Managing a small business today is already tough.",
+      items: [
+        { title: "About us", to: "/about" },
+        { title: "Fundraising", to: "/fundraising" },
+        { title: "Investors", to: "/investors" },
+        { title: "Contact us", to: "/contact" },
+      ],
+    },
+  ];
+
+  const [isOpen, setOpen] = useState(false);
 
   return (
-    <nav className="fixed top-0 left-0 w-full bg-white shadow-md z-40">
-      <div className="container mx-auto px-6 py-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-8">
-            <div className="h-16 w-48 flex items-center scale-150">
-              <SvgComponent />
-            </div>
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={toggleSidebar}
-            >
-              <Menu className="h-6 w-6" />
-            </Button>
-            <div className="flex items-center space-x-6">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  to={item.href}
-                  className={`flex items-center px-3 py-2 rounded-md transition-colors text-sm ${
-                    location.pathname === item.href
-                      ? "bg-blue-500 text-white"
-                      : "text-gray-700 hover:bg-gray-100"
-                  }`}
-                >
-                  <item.icon className="w-4 h-4 mr-2" />
-                  {item.label}
-                </Link>
+    <header className="w-full z-40 fixed top-0 left-0 bg-background">
+      <div className="container relative mx-auto min-h-20 flex gap-4 flex-row lg:grid lg:grid-cols-3 items-center">
+        <div className="justify-start items-center gap-4 lg:flex hidden flex-row">
+          <SvgComponent />
+          <Button variant="ghost" size="icon" onClick={toggleSidebar}>
+            <Menu className="h-6 w-6" />
+          </Button>
+          <NavigationMenu className="flex justify-start items-start">
+            <NavigationMenuList className="flex justify-start gap-4 flex-row">
+              {navigationItems.map((item) => (
+                <NavigationMenuItem key={item.title}>
+                  {item.items ? (
+                    <>
+                      <NavigationMenuTrigger className="font-medium text-sm">
+                        {item.title}
+                      </NavigationMenuTrigger>
+                      <NavigationMenuContent className="!w-[450px] p-4">
+                        <div className="flex flex-col lg:grid grid-cols-2 gap-4">
+                          <div className="flex flex-col h-full justify-between">
+                            <div className="flex flex-col">
+                              <p className="text-base">{item.title}</p>
+                              <p className="text-muted-foreground text-sm">
+                                {item.description}
+                              </p>
+                            </div>
+                            <Button size="sm" className="mt-10">
+                              Book a call today
+                            </Button>
+                          </div>
+                          <div className="flex flex-col text-sm h-full justify-end">
+                            {item.items.map((subItem) => (
+                              <Link
+                                to={subItem.to} // Replace href with to
+                                key={subItem.title}
+                                className="flex flex-row justify-between items-center hover:bg-muted py-2 px-4 rounded"
+                              >
+                                <span>{subItem.title}</span>
+                                <MoveRight className="w-4 h-4 text-muted-foreground" />
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      </NavigationMenuContent>
+                    </>
+                  ) : (
+                    <Link to={item.to}>
+                      <Button variant="ghost">{item.title}</Button>
+                    </Link>
+                  )}
+                </NavigationMenuItem>
+              ))}
+            </NavigationMenuList>
+          </NavigationMenu>
+        </div>
+        <div className="flex lg:justify-center">
+          <Link to="/">
+            <SvgComponent />
+          </Link>
+        </div>
+        <div className="flex justify-end w-full gap-4">
+          <Button variant="ghost" className="hidden md:inline bg-gray-200">
+            button niko fih 7aja
+          </Button>
+          <div className="border-r hidden md:inline"></div>
+          <Button variant="outline">Sign in</Button>
+          <Button>Get started</Button>
+        </div>
+        <div className="flex w-12 shrink lg:hidden items-end justify-end">
+          <Button variant="ghost" onClick={() => setOpen(!isOpen)}>
+            {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </Button>
+          {isOpen && (
+            <div className="absolute top-20 border-t flex flex-col w-full right-0 bg-background shadow-lg py-4 container gap-8">
+              {navigationItems.map((item) => (
+                <div key={item.title}>
+                  <div className="flex flex-col gap-2">
+                    {item.items ? (
+                      <>
+                        <p className="text-lg">{item.title}</p>
+                        {item.items.map((subItem) => (
+                          <Link
+                            to={subItem.to} // Replace href with to
+                            key={subItem.title}
+                            className="flex justify-between items-center"
+                          >
+                            <span className="text-muted-foreground">
+                              {subItem.title}
+                            </span>
+                            <MoveRight className="w-4 h-4 stroke-1" />
+                          </Link>
+                        ))}
+                      </>
+                    ) : (
+                      <Link to={item.to}>
+                        <p className="text-lg">{item.title}</p>
+                      </Link>
+                    )}
+                  </div>
+                </div>
               ))}
             </div>
-          </div>
+          )}
         </div>
       </div>
-    </nav>
+    </header>
   );
 }
 

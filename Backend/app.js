@@ -34,8 +34,11 @@ app.use("/Auth", AuthRoutes);
 //Job Routes
 const JobsRoutes = require("./routes/JobsRoutes");
 app.use("/Jobs", JobsRoutes);
-
+//Candidate Routes
 const candidateRoutes = require("./routes/CandidateRoutes");
 app.use("/Candidates", candidateRoutes);
+//User Routes
+const userRoutes = require("./routes/UserRoutes");
+app.use("/Users", userRoutes);
 
 module.exports = app;

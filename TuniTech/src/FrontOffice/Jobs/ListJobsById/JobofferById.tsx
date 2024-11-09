@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
@@ -22,11 +20,23 @@ import {
 
 // Assuming this service exists and works as expected
 import jobService from "@/services/Job/JobServices";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function JobDetails() {
   const { id } = useParams();
   const [job, setJob] = useState(null);
   const [error, setError] = useState("");
+  const [isDialogOpen, setIsDialogOpen] = useState(false); // For managing the dialog
+  const [dialogMessage, setDialogMessage] = useState(""); // For dynamic dialog message
 
   useEffect(() => {
     const fetchJob = async () => {
@@ -43,12 +53,19 @@ export default function JobDetails() {
     };
     fetchJob();
   }, [id]);
+
   const handleApply = async () => {
     try {
-      await jobService.applyForJob(id);
-      alert("You have successfully applied for this job");
+      const response = await jobService.applyForJob(id);
+      if (response.message === "You have already applied for this job") {
+        setDialogMessage(response.message); // Show message if already applied
+      } else {
+        setDialogMessage("You have successfully applied for this job!"); // Success message
+      }
+      setIsDialogOpen(true);
     } catch (err) {
-      alert("Failed to apply for this job. Please try again later.");
+      setDialogMessage("Failed to apply for this job. Please try again later.");
+      setIsDialogOpen(true);
     }
   };
 
@@ -137,13 +154,30 @@ export default function JobDetails() {
             <p className="text-gray-700">{job.requirements}</p>
           </div>
           <div className="mt-8 flex flex-col sm:flex-row gap-4">
-            <Button className="w-full sm:w-auto" onClick={handleApply}>Apply Now</Button>
+            <Button className="w-full sm:w-auto" onClick={handleApply}>
+              Apply Now
+            </Button>
             <Button variant="outline" className="w-full sm:w-auto">
               Save Job
             </Button>
           </div>
         </CardContent>
       </Card>
+
+      {/* Alert Dialog for Application Status */}
+      <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Application Status</AlertDialogTitle>
+            <AlertDialogDescription>{dialogMessage}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setIsDialogOpen(false)}>
+              Close
+            </AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import jobService from "@/services/Job/JobServices";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import {
   Pagination,
   PaginationContent,
@@ -32,7 +32,7 @@ function JobOffer() {
   const [isDialogOpen, setIsDialogOpen] = useState(false); // To manage dialog visibility
   const [dialogMessage, setDialogMessage] = useState(""); // To set dynamic message in dialog
   const itemsPerPage = 2;
-
+  const nagivate = Navigate;
   useEffect(() => {
     const fetchJobs = async () => {
       setIsLoading(true); // Set loading state to true while fetching
@@ -79,6 +79,7 @@ function JobOffer() {
     } catch (err) {
       setDialogMessage("Failed to apply for this job. Please try again later."); // Error message
       setIsDialogOpen(true);
+      navigate("/login"); // Redirect to login page if not logged in
     }
   };
 
