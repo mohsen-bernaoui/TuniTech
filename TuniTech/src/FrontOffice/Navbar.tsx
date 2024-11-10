@@ -11,11 +11,13 @@ import { Menu, MoveRight, X } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom"; // Ensure this is imported correctly for routing
 import HeaderLogoComponent from "./Ressources/Others/MrmHeader";
+import { getUserRole } from "@/utils/getUserRole";
 
 function Navbar({ toggleSidebar }) {
-  const navigationItems = [
+  const userRole = getUserRole();
+
+  let navigationItems = [
     { title: "Home", to: "/home" },
-    { title: "Candidates", to: "/candidates" },
     {
       title: "Product",
       description: "Managing a small business today is already tough.",
@@ -37,6 +39,10 @@ function Navbar({ toggleSidebar }) {
       ],
     },
   ];
+
+  if (userRole === "Admin") {
+    navigationItems.push({ title: "Candidates", to: "/candidates" });
+  }
 
   const [isOpen, setOpen] = useState(false);
 

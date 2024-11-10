@@ -13,13 +13,13 @@ const exceptionRoutes = [];
 // Set up interceptors
 setupInterceptors(axiosInstance, exceptionRoutes);
 const userService = {
-    getLogedInUser : async () => {
-        try {
-            const response = await axiosInstance.get("/Users/LoggedIn");
-            return response.data;
-          } catch (error) {
-            throw error.response.data;
-          }
-    },
+  getLogedInUser: async () => {
+    try {
+      const response = await axiosInstance.get("/Users/LoggedIn");
+      return response.data;
+    } catch (error) {
+      throw error.response.data;
+    }
+  },
 };
 export default userService;
