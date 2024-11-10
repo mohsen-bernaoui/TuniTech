@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import authService from "../../services/Auth/authServices";
 import { useNavigate } from "react-router-dom";
+import LoginLogoComponent from "../Ressources/Others/MrmLogin";
 
 function LoginComponent() {
   const [email, setEmail] = useState<string>("");
@@ -83,11 +84,10 @@ function LoginComponent() {
   return (
     <div className="w-full h-full  lg:py-40 overflow-hidden">
       {" "}
-      {/* Full screen height with no overflow */}
+      {/* Full screen height with no overflow */}{" "}
+      {/* Flex layout to center content */}
       <div className="container mx-auto h-full flex items-center justify-center">
-        {" "}
-        {/* Flex layout to center content */}
-        <div className="flex flex-col lg:flex-row gap-10 lg:items-center w-full max-w-7xl">
+        <div className="flex flex-col lg:flex-row gap-2 lg:items-center w-1/2 max-w-7xl">
           {" "}
           {/* Flex container for form and image */}
           {/* Login Form */}
@@ -95,7 +95,7 @@ function LoginComponent() {
             {" "}
             {/* Flex column for form */}
             <div className="flex h-full items-center px-4">
-              <Card className="w-full">
+              <Card>
                 <CardHeader>
                   <CardTitle className="text-2xl">Login</CardTitle>
                   <CardDescription>
@@ -168,9 +168,9 @@ function LoginComponent() {
           </div>
           {/* Image Section */}
           <div className="flex-1 hidden py-20 lg:block">
-            <Card>
-              <div className="bg-muted rounded-md w-full aspect-video h-full flex-1"></div>
-            </Card>
+            <div className="bg-light rounded-md w-full aspect-video h-full flex-1">
+              <LoginLogoComponent />
+            </div>
           </div>
         </div>
       </div>
