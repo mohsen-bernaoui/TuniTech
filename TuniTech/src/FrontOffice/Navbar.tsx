@@ -1,5 +1,3 @@
-"use client";
-import React, { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   NavigationMenu,
@@ -12,10 +10,9 @@ import SvgComponent from "./Ressources/Others/SvgComponent";
 import { Menu, MoveRight, X } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom"; // Ensure this is imported correctly for routing
+import HeaderLogoComponent from "./Ressources/Others/MrmHeader";
 
-import { set } from "react-hook-form";
 function Navbar({ toggleSidebar }) {
- 
   const navigationItems = [
     { title: "Home", to: "/home" },
     { title: "Candidates", to: "/candidates" },
@@ -44,10 +41,10 @@ function Navbar({ toggleSidebar }) {
   const [isOpen, setOpen] = useState(false);
 
   return (
-    <header className="w-full z-40 fixed top-0 left-0 bg-background">
+    <header className="w-full z-40 fixed top-0 left-0 bg-background shadow-md">
       <div className="container relative mx-auto min-h-20 flex gap-4 flex-row lg:grid lg:grid-cols-3 items-center">
         <div className="justify-start items-center gap-4 lg:flex hidden flex-row">
-          <SvgComponent />
+          <HeaderLogoComponent />
           <Button variant="ghost" size="icon" onClick={toggleSidebar}>
             <Menu className="h-6 w-6" />
           </Button>
@@ -103,13 +100,12 @@ function Navbar({ toggleSidebar }) {
             <SvgComponent />
           </Link>
         </div>
-        <div className="flex justify-end w-full gap-4">
-          <Button variant="ghost" className="hidden md:inline bg-gray-200">
-            button niko fih 7aja
-          </Button>
+        <div className="flex justify-end w-full gap-4 pr-5">
+          {/*<Button variant="ghost" className="hidden md:inline bg-gray-200">
+            button
+          </Button>*/}
           <div className="border-r hidden md:inline"></div>
-          <Button variant="outline">Sign in</Button>
-          <Button>Get started</Button>
+          <Button variant="outline">Logout</Button>
         </div>
         <div className="flex w-12 shrink lg:hidden items-end justify-end">
           <Button variant="ghost" onClick={() => setOpen(!isOpen)}>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,50 +16,10 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { PlusCircleIcon, MinusCircleIcon } from "lucide-react";
-
-// Mock API calls - replace with actual API calls
-const fetchCandidate = async (id: string) => {
-  // Simulated API response for editing
-  return {
-    id: "1",
-    name: "John Doe",
-    email: "john@example.com",
-    status: "new",
-    education: [
-      {
-        institution: "University of Example",
-        degree: "Bachelor of Science",
-        fieldOfStudy: "Computer Science",
-        startDate: "2016-09-01",
-        endDate: "2020-06-30",
-        graduated: true,
-      },
-    ],
-    workExperience: [
-      {
-        company: "Tech Corp",
-        position: "Software Developer",
-        startDate: "2020-07-01",
-        endDate: null,
-        responsibilities: "Developing web applications using React and Node.js",
-      },
-    ],
-    socialLinks: {
-      linkedIn: "https://linkedin.com/in/johndoe",
-      github: "https://github.com/johndoe",
-      personalWebsite: "https://johndoe.com",
-    },
-  };
-};
-
-const saveCandidate = async (data: any) => {
-  // Simulated API call to save candidate data
-  console.log("Saving candidate data:", data);
-  // In a real application, you would make an API call here
-  return { success: true };
-};
+import candidateServices from "@/services/Candidates/candidateServices";
 
 export default function CandidateForm() {
+  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const { register, handleSubmit, reset, control } = useForm();
   const {
@@ -84,26 +44,26 @@ export default function CandidateForm() {
   useEffect(() => {
     if (id) {
       const loadCandidate = async () => {
-        const data = await fetchCandidate(id);
+        const data = await candidateServices.getCandidate(id);
         reset(data);
       };
       loadCandidate();
     }
   }, [id, reset]);
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data) => {
     setIsLoading(true);
     try {
-      await saveCandidate(data);
-      // Handle success (e.g., show a success message, redirect)
+      await candidateServices.createCandidate(data);
+      navigate("/candidates");
     } catch (error) {
-      // Handle error (e.g., show an error message)
+      console.error("Submission error:", error); // Log full error details
     }
     setIsLoading(false);
   };
 
   return (
-    <div >
+    <div>
       <Card className="w-full max-w-4xl mx-auto">
         <CardHeader>
           <CardTitle className="text-2xl font-bold">

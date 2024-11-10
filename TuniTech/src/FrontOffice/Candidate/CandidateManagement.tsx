@@ -22,50 +22,28 @@ import {
 } from "@/components/ui/select";
 import { Eye, Edit, Archive, Search, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-
-// Mock API call - replace with actual API call
-const fetchCandidates = async () => {
-  // Simulated API response
-  return [
-    { id: "1", name: "John Doe", status: "new", email: "john@example.com" },
-    {
-      id: "2",
-      name: "Jane Smith",
-      status: "in review",
-      email: "jane@example.com",
-    },
-    {
-      id: "3",
-      name: "Alice Johnson",
-      status: "interview",
-      email: "alice@example.com",
-    },
-    {
-      id: "4",
-      name: "Bob Williams",
-      status: "hired",
-      email: "bob@example.com",
-    },
-    {
-      id: "5",
-      name: "Charlie Brown",
-      status: "rejected",
-      email: "charlie@example.com",
-    },
-  ];
-};
+import { Skeleton } from "@/components/ui/skeleton";
+import candidateServices from "@/services/Candidates/candidateServices";
 
 export default function CandidateManagement() {
   const [candidates, setCandidates] = useState([]);
   const [filteredCandidates, setFilteredCandidates] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [isLoading, setIsLoading] = useState(true); // Track loading state
 
   useEffect(() => {
     const loadCandidates = async () => {
-      const data = await fetchCandidates();
-      setCandidates(data);
-      setFilteredCandidates(data);
+      setIsLoading(true); // Set loading state to true while fetching
+      try {
+        const data = await candidateServices.getCandidates();
+        setCandidates(data);
+        setFilteredCandidates(data);
+      } catch (error) {
+        console.error("Failed to fetch jobs", error);
+      } finally {
+        setIsLoading(false); // Set loading state to false once data is fetched
+      }
     };
     loadCandidates();
   }, []);
@@ -73,8 +51,9 @@ export default function CandidateManagement() {
   useEffect(() => {
     const filtered = candidates.filter(
       (candidate) =>
-        (candidate.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          candidate.email.toLowerCase().includes(searchTerm.toLowerCase())) &&
+        candidate.userId.email
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase()) &&
         (statusFilter === "all" || candidate.status === statusFilter)
     );
     setFilteredCandidates(filtered);
@@ -97,6 +76,30 @@ export default function CandidateManagement() {
     }
   };
 
+  // Skeleton loader while data is being fetched
+  const jobSkeleton = () => (
+    <div className="container mx-auto p-4 mt-5">
+      <div className="space-y-4">
+        {[...Array(2)].map((_, i) => (
+          <Card key={i} className="border-none shadow-lg overflow-hidden">
+            <CardHeader className="bg-gradient-to-r bg-gray-300">
+              <Skeleton className="h-6 w-3/4 bg-gray-300" />
+              <Skeleton className="h-4 w-1/2 mt-2 bg-gray-300" />
+            </CardHeader>
+            <CardContent className="pt-6">
+              <div className="space-y-4">
+                <Skeleton className="h-6 w-3/4 bg-gray-300" />
+                <Skeleton className="h-4 w-1/2 bg-gray-300" />
+                <Skeleton className="h-4 w-1/3 bg-gray-300" />
+                <Skeleton className="h-4 w-1/2 bg-gray-300" />
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <div className="container mx-auto py-8 px-4">
       <Card className="w-full">
@@ -110,80 +113,92 @@ export default function CandidateManagement() {
             </Button>
           </Link>
         </CardHeader>
-        <CardContent>
-          <div className="flex flex-col sm:flex-row justify-between items-center mb-6 space-y-4 sm:space-y-0">
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search candidates..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-8"
-              />
+        {isLoading ? (
+          jobSkeleton() // Show the skeleton loader
+        ) : (
+          <CardContent>
+            <div className="flex flex-col sm:flex-row justify-between items-center mb-6 space-y-4 sm:space-y-0">
+              <div className="relative w-full sm:w-64">
+                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search candidates..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-8"
+                />
+              </div>
+              <Select onValueChange={setStatusFilter} defaultValue="all">
+                <SelectTrigger className="w-full sm:w-40">
+                  <SelectValue placeholder="Filter by status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Statuses</SelectItem>
+                  <SelectItem value="new">New</SelectItem>
+                  <SelectItem value="in review">In Review</SelectItem>
+                  <SelectItem value="interview">Interview</SelectItem>
+                  <SelectItem value="hired">Hired</SelectItem>
+                  <SelectItem value="rejected">Rejected</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-            <Select onValueChange={setStatusFilter} defaultValue="all">
-              <SelectTrigger className="w-full sm:w-40">
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="new">New</SelectItem>
-                <SelectItem value="in review">In Review</SelectItem>
-                <SelectItem value="interview">Interview</SelectItem>
-                <SelectItem value="hired">Hired</SelectItem>
-                <SelectItem value="rejected">Rejected</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-[200px]">Name</TableHead>
-                  <TableHead className="w-[200px]">Email</TableHead>
-                  <TableHead className="w-[150px]">Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredCandidates.map((candidate) => (
-                  <TableRow key={candidate.id}>
-                    <TableCell className="font-medium">
-                      {candidate.name}
-                    </TableCell>
-                    <TableCell>{candidate.email}</TableCell>
-                    <TableCell>
-                      <Badge className={`${getStatusColor(candidate.status)}`}>
-                        {candidate.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end space-x-2">
-                        <Link to={`/candidates/${candidate.id}`}>
-                          <Button variant="outline" size="icon">
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                        </Link>
-                        <Link to={`/candidates/${candidate.id}/edit`}>
-                          <Button variant="outline" size="icon">
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                        </Link>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          onClick={() => console.log("Archive", candidate.id)}
-                        >
-                          <Archive className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-[200px]">Name</TableHead>
+                    <TableHead className="w-[200px]">Email</TableHead>
+                    <TableHead className="w-[150px]">Status</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
+                </TableHeader>
+                <TableBody>
+                  {filteredCandidates.map((candidate) => (
+                    <TableRow key={candidate?._id}>
+                      <TableCell className="font-medium">
+                        {candidate?.userId.email}
+                      </TableCell>
+                      <TableCell>
+                        {candidate?.userId.firstName +
+                          " " +
+                          candidate?.userId.lastName}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          className={`${getStatusColor(candidate?.status)}`}
+                        >
+                          {candidate?.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end space-x-2">
+                          <Link to={`/candidates/${candidate?._id}`}>
+                            <Button variant="outline" size="icon">
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                          </Link>
+                          <Link to={`/candidates/${candidate?._id}/edit`}>
+                            <Button variant="outline" size="icon">
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                          </Link>
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            onClick={() =>
+                              console.log("Archive", candidate?._id)
+                            }
+                          >
+                            <Archive className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        )}
       </Card>
     </div>
   );

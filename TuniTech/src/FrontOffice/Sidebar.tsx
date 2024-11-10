@@ -68,7 +68,7 @@ function SidebarComponent({ isVisible }) {
           <SidebarMenu>
             <SidebarMenuItem>
               <span className="flex flex-col gap-0.5 leading-none font-semibold">
-                zaama nahi zkomo text?
+                Modules
               </span>
             </SidebarMenuItem>
           </SidebarMenu>
