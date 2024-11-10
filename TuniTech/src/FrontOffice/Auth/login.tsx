@@ -82,19 +82,11 @@ function LoginComponent() {
   };
 
   return (
-    <div className="w-full h-full  lg:py-40 overflow-hidden">
-      {" "}
-      {/* Full screen height with no overflow */}{" "}
-      {/* Flex layout to center content */}
+    <div className="w-full h-full lg:py-40 overflow-hidden">
       <div className="container mx-auto h-full flex items-center justify-center">
-        <div className="flex flex-col lg:flex-row gap-2 lg:items-center w-1/2 max-w-7xl">
-          {" "}
-          {/* Flex container for form and image */}
-          {/* Login Form */}
-          <div className="flex gap-4 flex-col lg:flex-1 h-full">
-            {" "}
-            {/* Flex column for form */}
-            <div className="flex h-full items-center px-4">
+        <div className="flex flex-col lg:flex-row lg:items-center w-3/4 max-w-7xl">
+          <div className="flex flex-col lg:flex-1 h-full">
+            <div className="flex h-full items-center px-2">
               <Card>
                 <CardHeader>
                   <CardTitle className="text-2xl">Login</CardTitle>
@@ -112,9 +104,7 @@ function LoginComponent() {
                         placeholder="m@example.com"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        aria-describedby={
-                          emailError ? "email-error" : undefined
-                        }
+                        aria-describedby={emailError ? "email-error" : undefined}
                       />
                       {emailError && (
                         <p id="email-error" className="text-sm text-red-600">
@@ -138,9 +128,7 @@ function LoginComponent() {
                         type="password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        aria-describedby={
-                          passwordError ? "password-error" : undefined
-                        }
+                        aria-describedby={passwordError ? "password-error" : undefined}
                       />
                       {passwordError && (
                         <p id="password-error" className="text-sm text-red-600">
@@ -166,16 +154,18 @@ function LoginComponent() {
               </Card>
             </div>
           </div>
-          {/* Image Section */}
-          <div className="flex-1 hidden py-20 lg:block">
+          <div className="flex-1 hidden lg:block">
             <div className="bg-light rounded-md w-full aspect-video h-full flex-1">
-              <LoginLogoComponent />
+              <div className="w-[600px] h-[600px]">
+                <LoginLogoComponent />
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
   );
+  
 }
 
 export default LoginComponent;
