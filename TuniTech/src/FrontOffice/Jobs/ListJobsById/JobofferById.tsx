@@ -88,13 +88,13 @@ export default function JobDetails() {
   return (
     <div className="container mx-auto p-4 mt-5">
       <Card className="border-none shadow-lg overflow-hidden">
-        <CardHeader className="bg-gradient-to-r from-gray-200 to-gray-900 text-black">
+        <CardHeader className="bg-gradient-to-r from-blue-700 via-blue-500 to-gray-500 text-white">
           <div className="flex justify-between items-start">
             <div>
               <CardTitle className="text-3xl font-bold mb-2">
                 {job.title}
               </CardTitle>
-              <CardDescription className="text-gray-700 max-w-2xl font-semibold">
+              <CardDescription className="text-white max-w-2xl font-semibold">
                 {job.description}
               </CardDescription>
             </div>

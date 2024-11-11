@@ -245,9 +245,9 @@ function JobOffer() {
           {currentJobs.map((job) => (
             <Card
               key={job._id}
-              className="border border-gray-200 rounded overflow-hidden"
+              className="border border-gray-200 rounded rounded-2xl overflow-hidden shadow-lg"
             >
-              <CardHeader className="bg-gradient-to-r from-blue-500 to-purple-500 text-white">
+              <CardHeader className="bg-gradient-to-r from-blue-700 via-blue-500 to-gray-500 text-white ">
                 <h2 className="text-xl font-semibold">
                   <Link to={`/jobs/${job._id}`} className="hover:underline">
                     {job.title}
