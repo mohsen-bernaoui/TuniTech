@@ -275,9 +275,7 @@ function JobOffer() {
                   <Badge variant="outline">{job.type}</Badge>
                 </div>
                 <p className="text-sm text-gray-600 mb-2">
-                  Posted on: {new Date(job.postedOn).toLocaleDateString()}
-                </p>
-                <p className="text-sm text-gray-600 mb-2">
+                  Posted on: {new Date(job.postedOn).toLocaleDateString()} - 
                   Expires on:{" "}
                   {new Date(job.expirationDate).toLocaleDateString()}
                 </p>
