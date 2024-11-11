@@ -126,19 +126,30 @@ function JobOffer() {
   const jobSkeleton = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {[...Array(6)].map((_, i) => (
-        <Card key={i} className="border-none shadow-lg overflow-hidden">
-          <CardHeader className="bg-gradient-to-r bg-gray-300">
-            <Skeleton className="h-6 w-3/4 bg-gray-300" />
-            <Skeleton className="h-4 w-1/2 mt-2 bg-gray-300" />
+        <Card
+          key={i}
+          className="border border-gray-200 rounded overflow-hidden"
+        >
+          <CardHeader className="bg-gradient-to-r from-gray-200 to-gray-300 p-4">
+            <Skeleton className="h-6 w-3/4 mb-2" />
+            <Skeleton className="h-4 w-1/2" />
           </CardHeader>
-          <CardContent className="pt-6">
-            <div className="space-y-4">
-              <Skeleton className="h-6 w-3/4 bg-gray-300" />
-              <Skeleton className="h-4 w-1/2 bg-gray-300" />
-              <Skeleton className="h-4 w-1/3 bg-gray-300" />
-              <Skeleton className="h-4 w-1/2 bg-gray-300" />
+          <CardContent className="p-4">
+            <div className="flex flex-wrap gap-2 mb-2">
+              <Skeleton className="h-6 w-16" />
+              <Skeleton className="h-6 w-20" />
+              <Skeleton className="h-6 w-24" />
+              <Skeleton className="h-6 w-20" />
             </div>
+            <Skeleton className="h-4 w-full mb-2" />
+            <Skeleton className="h-4 w-full mb-2" />
+            <Skeleton className="h-4 w-3/4 mb-2" />
+            <Skeleton className="h-4 w-1/2" />
           </CardContent>
+          <CardFooter className="bg-gray-50 p-4 flex justify-between">
+            <Skeleton className="h-10 w-24" />
+            <Skeleton className="h-10 w-24" />
+          </CardFooter>
         </Card>
       ))}
     </div>

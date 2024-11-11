@@ -155,18 +155,18 @@ export default function CandidateManagement() {
                   {filteredCandidates.map((candidate) => (
                     <TableRow key={candidate?._id}>
                       <TableCell className="font-medium">
-                        {candidate?.userId.email}
+                        {candidate?.userId?.email || "N/A"}
                       </TableCell>
                       <TableCell>
-                        {candidate?.userId.firstName +
+                        {candidate?.userId?.firstName +
                           " " +
-                          candidate?.userId.lastName}
+                          candidate?.userId?.lastName || "N/A"}
                       </TableCell>
                       <TableCell>
                         <Badge
                           className={`${getStatusColor(candidate?.status)}`}
                         >
-                          {candidate?.status}
+                          {candidate?.status || "Unknown"}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
