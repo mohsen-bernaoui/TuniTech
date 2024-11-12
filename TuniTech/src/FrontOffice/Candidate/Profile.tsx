@@ -13,14 +13,25 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   CalendarIcon,
   BriefcaseIcon,
   FileTextIcon,
   LinkIcon,
+  SearchIcon,
+  XIcon,
 } from "lucide-react";
 
-// Mock data - replace with actual API calls in a real application
+// Mock data
 const candidateData = {
   userId: {
     _id: "12345",
@@ -119,13 +130,64 @@ const candidateData = {
   ],
 };
 
+const skillsList = [
+  { name: "JavaScript", type: "Frontend" },
+  { name: "React", type: "Frontend" },
+  { name: "Vue.js", type: "Frontend" },
+  { name: "Angular", type: "Frontend" },
+  { name: "HTML", type: "Frontend" },
+  { name: "CSS", type: "Frontend" },
+  { name: "Node.js", type: "Backend" },
+  { name: "Python", type: "Backend" },
+  { name: "Java", type: "Backend" },
+  { name: "C#", type: "Backend" },
+  { name: "PHP", type: "Backend" },
+  { name: "Ruby", type: "Backend" },
+  { name: "SQL", type: "Database" },
+  { name: "MongoDB", type: "Database" },
+  { name: "PostgreSQL", type: "Database" },
+  { name: "MySQL", type: "Database" },
+  { name: "AWS", type: "DevOps" },
+  { name: "Docker", type: "DevOps" },
+  { name: "Kubernetes", type: "DevOps" },
+  { name: "Git", type: "Version Control" },
+];
+
+const skillTypes = ["All", "Frontend", "Backend", "Database", "DevOps", "Version Control"];
+
+
 function Profile() {
   const [candidate, setCandidate] = useState(candidateData);
+  const [selectedSkills, setSelectedSkills] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedType, setSelectedType] = useState("All");
 
   // In a real application, you would fetch the candidate data here
   useEffect(() => {
     // Fetch candidate data
   }, []);
+
+  const handleSkillToggle = (skill) => {
+    setSelectedSkills((prevSkills) =>
+      prevSkills.includes(skill)
+        ? prevSkills.filter((s) => s !== skill)
+        : [...prevSkills, skill]
+    );
+  };
+
+  const handleRemoveSkill = (skill) => {
+    setSelectedSkills((prevSkills) => prevSkills.filter((s) => s !== skill));
+  };
+
+  const handleClearAllSkills = () => {
+    setSelectedSkills([]);
+  };
+
+  const filteredSkills = skillsList.filter((skill) => {
+    const matchesSearch = skill.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesType = selectedType === "All" || skill.type === selectedType;
+    return matchesSearch && matchesType;
+  });
 
   return (
     <div className="container mx-auto p-4">
@@ -195,12 +257,13 @@ function Profile() {
       </Card>
 
       <Tabs defaultValue="education" className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="education">Education</TabsTrigger>
           <TabsTrigger value="experience">Experience</TabsTrigger>
           <TabsTrigger value="documents">Documents</TabsTrigger>
           <TabsTrigger value="jobs">Applied Jobs</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
+          <TabsTrigger value="skills">Skills</TabsTrigger>
         </TabsList>
         <TabsContent value="education">
           <Card>
@@ -366,8 +429,91 @@ function Profile() {
             </CardContent>
           </Card>
         </TabsContent>
+        <TabsContent value="skills">
+          <Card>
+            <CardHeader>
+              <CardTitle>Skills</CardTitle>
+              <CardDescription>Select your skills from the list below</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-col space-y-4">
+                <div className="flex space-x-2">
+                  <div className="relative flex-grow">
+                    <SearchIcon className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 transform text-gray-500" />
+                    <Input
+                      placeholder="Search skills..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="pl-8"
+                    />
+                  </div>
+                  <Select value={selectedType} onValueChange={setSelectedType}>
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="Select skill type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {skillTypes.map((type) => (
+                        <SelectItem key={type} value={type}>
+                          {type}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <ScrollArea className="h-[300px] pr-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {filteredSkills.map((skill) => (
+                      <div key={skill.name} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={skill.name}
+                          checked={selectedSkills.includes(skill.name)}
+                          onCheckedChange={() => handleSkillToggle(skill.name)}
+                        />
+                        <label
+                          htmlFor={skill.name}
+                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                        >
+                          {skill.name}
+                        </label>
+                        <Badge variant="outline" className="ml-auto text-xs">
+                          {skill.type}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+              </div>
+            </CardContent>
+            <CardFooter className="flex flex-col items-start">
+              <div className="flex justify-between items-center w-full mb-2">
+                <div className="text-sm font-semibold">Selected Skills:</div>
+                {selectedSkills.length > 0 && (
+                  <Button variant="ghost" size="sm" onClick={handleClearAllSkills}>
+                    Clear All
+                  </Button>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {selectedSkills.map((skill) => (
+                  <Badge key={skill} variant="secondary" className="text-xs flex items-center">
+                    {skill}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-auto p-0 ml-1"
+                      onClick={() => handleRemoveSkill(skill)}
+                    >
+                      <XIcon className="h-3 w-3" />
+                    </Button>
+                  </Badge>
+                ))}
+              </div>
+            </CardFooter>
+          </Card>
+        </TabsContent>
       </Tabs>
     </div>
   );
 }
+
 export default Profile;
