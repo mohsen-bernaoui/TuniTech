@@ -9,6 +9,7 @@ import CandidateManagement from "../Candidate/CandidateManagement";
 import CandidateProfile from "../Candidate/CandidateDetails";
 import CandidateForm from "../Candidate/CandidateForm";
 import JobDetails from "../Jobs/ListJobsById/JobofferById";
+import JobOffer from "../Jobs/ListJobs/Joboffer";
 import Dashboard from "../Dashboard/Dashboard";
 import AdminRoute from "./AdminRoute";
 const router = createBrowserRouter([
@@ -48,17 +49,14 @@ const router = createBrowserRouter([
         path: "/profile",
         element: <Profile />,
       },
+      { path: "/jobs", element: <JobOffer /> },
       {
         path: "jobs/:id",
         element: <JobDetails />,
       },
       {
-        path: "/dashboard",
-        element: (
-          <AdminRoute>
-            <Dashboard />
-          </AdminRoute>
-        ),
+        path: "dashboard",
+        element: <Dashboard />,
       },
     ],
   },
@@ -73,6 +71,43 @@ const router = createBrowserRouter([
   {
     path: "*",
     element: <Navigate to="/home" />,
+  },
+  {
+    path: "/",
+    element: <Navigate to="/home" />,
+  },
+  {
+    path: "/home",
+    element: <HomePage />,
+  },
+  { path: "/jobs", element: <JobOffer /> },
+  {
+    path: "/candidates",
+    element: <CandidateManagement />,
+  },
+  {
+    path: "/candidates/new",
+    element: <CandidateForm />,
+  },
+  {
+    path: "/candidates/:id",
+    element: <CandidateProfile />,
+  },
+  {
+    path: "/candidates/:id/edit",
+    element: <CandidateForm />,
+  },
+  {
+    path: "/profile",
+    element: <Profile />,
+  },
+  {
+    path: "jobs/:id",
+    element: <JobDetails />,
+  },
+  {
+    path: "dashboard",
+    element: <Dashboard />,
   },
 ]);
 

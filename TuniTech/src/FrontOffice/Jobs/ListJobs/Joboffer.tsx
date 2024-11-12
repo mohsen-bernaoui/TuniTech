@@ -22,14 +22,19 @@ import {
 } from "@/components/ui/card";
 import {
   AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -47,6 +52,8 @@ import {
 } from "@/components/ui/popover";
 import { CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
+import LoginComponent from "@/FrontOffice/Auth/login";
+import RegisterComponent from "@/FrontOffice/Auth/register";
 
 function JobOffer() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -55,10 +62,13 @@ function JobOffer() {
   const [isLoading, setIsLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState("");
+  const [dialogMessageColor, setDialogMessageColor] = useState("text-black");
   const [priorityFilter, setPriorityFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [activeForm, setActiveForm] = useState("signin");
   const itemsPerPage = 6;
 
   useEffect(() => {
@@ -66,13 +76,10 @@ function JobOffer() {
       setIsLoading(true);
       try {
         const data = await jobService.getJobs();
-        console.log("Fetched jobs:", data); // Debug log
         if (Array.isArray(data) && data.length > 0) {
           setJobs(
             data.sort((a, b) => new Date(b.postedOn) - new Date(a.postedOn))
           );
-        } else {
-          console.error("Fetched data is not an array or is empty:", data);
         }
       } catch (error) {
         console.error("Failed to fetch jobs", error);
@@ -97,31 +104,44 @@ function JobOffer() {
   });
 
   const numberOfCandidates = (job) => job.candidatesApplied.length;
-
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentJobs = filteredJobs.slice(indexOfFirstItem, indexOfLastItem);
-
   const totalPages = Math.ceil(filteredJobs.length / itemsPerPage);
 
   const handlePageChange = (pageNumber) => {
     setCurrentPage(pageNumber);
   };
 
-  const handleApply = async (id) => {
-    try {
-      const response = await jobService.applyForJob(id);
-      setDialogMessage(
-        response.message === "You have already applied for this job"
-          ? response.message
-          : "You have successfully applied for this job!"
-      );
-      setIsDialogOpen(true);
-    } catch (err) {
-      setDialogMessage("Failed to apply for this job. Please try again later.");
-      setIsDialogOpen(true);
-    }
-  };
+const handleApply = async (id) => {
+  if (!id) {
+    console.error("Job ID is undefined.");
+    setDialogMessage("Job ID is missing. Please try again later.");
+    setDialogMessageColor("text-red-600");
+    setIsDialogOpen(true);
+    return;
+  }
+  const token = localStorage.getItem("token");
+  if (!token) {
+    setShowAuthModal(true);
+    return;
+  }
+  try {
+    const response = await jobService.applyForJob(id);
+    setDialogMessage(response.message);
+    setDialogMessageColor(
+      response.message.includes("already applied")
+        ? "text-red-600"
+        : "text-black"
+    );
+    setIsDialogOpen(true);
+  } catch (err) {
+    setDialogMessage("Failed to apply for this job. Please try again.");
+    setDialogMessageColor("text-red-600");
+    setIsDialogOpen(true);
+  }
+};
+
 
   const jobSkeleton = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -155,12 +175,9 @@ function JobOffer() {
     </div>
   );
 
-  console.log("Current jobs:", currentJobs); // Debug log
-
   return (
     <div className="container mx-auto p-4 mt-5">
       <h1 className="text-3xl font-bold mb-6">Job Offers</h1>
-
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div>
           <Label htmlFor="search">Search</Label>
@@ -343,7 +360,9 @@ function JobOffer() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Application Status</AlertDialogTitle>
-            <AlertDialogDescription>{dialogMessage}</AlertDialogDescription>
+            <AlertDialogDescription className={dialogMessageColor}>
+              {dialogMessage}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setIsDialogOpen(false)}>
@@ -352,6 +371,27 @@ function JobOffer() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Dialog open={showAuthModal} onOpenChange={setShowAuthModal}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Authentication</DialogTitle>
+          </DialogHeader>
+          <div className="flex flex-col items-center mb-4">
+            <Button variant="ghost" onClick={() => setActiveForm("signin")}>
+              Sign In
+            </Button>
+            <Button variant="ghost" onClick={() => setActiveForm("register")}>
+              Register
+            </Button>
+            {activeForm === "signin" ? (
+              <LoginComponent />
+            ) : (
+              <RegisterComponent />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

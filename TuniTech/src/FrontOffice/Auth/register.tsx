@@ -117,198 +117,181 @@ function RegisterComponent() {
   };
 
   return (
-    <div className="flex h-screen w-full items-center justify-center px-4">
-      <Card className="mx-auto max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-2xl">Register</CardTitle>
-          <CardDescription>Create your account below</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <Label
-                    htmlFor="firstName"
-                    className="text-sm font-medium text-gray-700"
-                  >
-                    First Name
-                  </Label>
-                  <Input
-                    id="firstName"
-                    name="firstName"
-                    className="mt-1"
-                    placeholder="Enter your first name"
-                    value={formData.firstName}
-                    onChange={handleChange}
-                  />
-                  {errors.firstName && (
-                    <p className="text-sm text-red-600">{errors.firstName}</p>
-                  )}
-                </div>
-                <div>
-                  <Label
-                    htmlFor="lastName"
-                    className="text-sm font-medium text-gray-700"
-                  >
-                    Last Name
-                  </Label>
-                  <Input
-                    id="lastName"
-                    name="lastName"
-                    className="mt-1"
-                    placeholder="Enter your last name"
-                    value={formData.lastName}
-                    onChange={handleChange}
-                  />
-                  {errors.lastName && (
-                    <p className="text-sm text-red-600">{errors.lastName}</p>
-                  )}
-                </div>
-              </div>
+    <Card className="mx-auto max-w-sm">
+      
+      <CardContent>
+        <div className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <Label
-                  htmlFor="email"
+                  htmlFor="firstName"
                   className="text-sm font-medium text-gray-700"
                 >
-                  Email
+                  First Name
                 </Label>
                 <Input
-                  id="email"
-                  name="email"
-                  type="email"
+                  id="firstName"
+                  name="firstName"
                   className="mt-1"
-                  placeholder="Enter your email"
-                  value={formData.email}
+                  placeholder="Enter your first name"
+                  value={formData.firstName}
                   onChange={handleChange}
                 />
-                {errors.email && (
-                  <p className="text-sm text-red-600">{errors.email}</p>
+                {errors.firstName && (
+                  <p className="text-sm text-red-600">{errors.firstName}</p>
                 )}
               </div>
               <div>
                 <Label
-                  htmlFor="password"
+                  htmlFor="lastName"
                   className="text-sm font-medium text-gray-700"
                 >
-                  Password
+                  Last Name
                 </Label>
                 <Input
-                  id="password"
-                  name="password"
-                  type="password"
+                  id="lastName"
+                  name="lastName"
                   className="mt-1"
-                  placeholder="Enter your password"
-                  value={formData.password}
+                  placeholder="Enter your last name"
+                  value={formData.lastName}
                   onChange={handleChange}
                 />
-                {errors.password && (
-                  <p className="text-sm text-red-600">{errors.password}</p>
+                {errors.lastName && (
+                  <p className="text-sm text-red-600">{errors.lastName}</p>
                 )}
               </div>
-              <div>
-                <Label
-                  htmlFor="dob"
-                  className="text-sm font-medium text-gray-700"
-                >
-                  Date of Birth
-                </Label>
-                <Input
-                  id="dob"
-                  name="dob"
-                  type="date"
-                  className="mt-1"
-                  value={formData.dob}
-                  onChange={handleChange}
-                />
-                {errors.dob && (
-                  <p className="text-sm text-red-600">{errors.dob}</p>
-                )}
-              </div>
-              <div>
-                <Label
-                  htmlFor="gender"
-                  className="text-sm font-medium text-gray-700"
-                >
-                  Gender
-                </Label>
-                <Select
-                  onValueChange={handleGenderChange}
-                  value={formData.gender}
-                >
-                  <SelectTrigger className="mt-1">
-                    <SelectValue placeholder="Select your gender" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Male">Male</SelectItem>
-                    <SelectItem value="Female">Female</SelectItem>
-                  </SelectContent>
-                </Select>
-                {errors.gender && (
-                  <p className="text-sm text-red-600">{errors.gender}</p>
-                )}
-              </div>
-              <div>
-                <Label
-                  htmlFor="phone"
-                  className="text-sm font-medium text-gray-700"
-                >
-                  Phone Number
-                </Label>
-                <Input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  className="mt-1"
-                  placeholder="Enter your phone number"
-                  value={formData.phone}
-                  onChange={handleChange}
-                />
-                {errors.phone && (
-                  <p className="text-sm text-red-600">{errors.phone}</p>
-                )}
-              </div>
-              <div>
-                <Label
-                  htmlFor="address"
-                  className="text-sm font-medium text-gray-700"
-                >
-                  Address
-                </Label>
-                <Input
-                  id="address"
-                  name="address"
-                  className="mt-1"
-                  placeholder="Enter your address"
-                  value={formData.address}
-                  onChange={handleChange}
-                />
-                {errors.address && (
-                  <p className="text-sm text-red-600">{errors.address}</p>
-                )}
-              </div>
-              <div>
-                <ConfettiButton
-                  type="submit"
-                  className="w-full bg-purple-600 hover:bg-purple-700"
-                >
-                  Register
-                </ConfettiButton>
-              </div>
-            </form>
-            <p className="mt-4 text-center text-sm text-gray-600">
-              Already have an account?{" "}
-              <a
-                href="/login"
-                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+            </div>
+            <div>
+              <Label
+                htmlFor="email"
+                className="text-sm font-medium text-gray-700"
               >
-                Sign in
-              </a>
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+                Email
+              </Label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                className="mt-1"
+                placeholder="Enter your email"
+                value={formData.email}
+                onChange={handleChange}
+              />
+              {errors.email && (
+                <p className="text-sm text-red-600">{errors.email}</p>
+              )}
+            </div>
+            <div>
+              <Label
+                htmlFor="password"
+                className="text-sm font-medium text-gray-700"
+              >
+                Password
+              </Label>
+              <Input
+                id="password"
+                name="password"
+                type="password"
+                className="mt-1"
+                placeholder="Enter your password"
+                value={formData.password}
+                onChange={handleChange}
+              />
+              {errors.password && (
+                <p className="text-sm text-red-600">{errors.password}</p>
+              )}
+            </div>
+            <div>
+              <Label
+                htmlFor="dob"
+                className="text-sm font-medium text-gray-700"
+              >
+                Date of Birth
+              </Label>
+              <Input
+                id="dob"
+                name="dob"
+                type="date"
+                className="mt-1"
+                value={formData.dob}
+                onChange={handleChange}
+              />
+              {errors.dob && (
+                <p className="text-sm text-red-600">{errors.dob}</p>
+              )}
+            </div>
+            <div>
+              <Label
+                htmlFor="gender"
+                className="text-sm font-medium text-gray-700"
+              >
+                Gender
+              </Label>
+              <Select
+                onValueChange={handleGenderChange}
+                value={formData.gender}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select your gender" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Male">Male</SelectItem>
+                  <SelectItem value="Female">Female</SelectItem>
+                </SelectContent>
+              </Select>
+              {errors.gender && (
+                <p className="text-sm text-red-600">{errors.gender}</p>
+              )}
+            </div>
+            <div>
+              <Label
+                htmlFor="phone"
+                className="text-sm font-medium text-gray-700"
+              >
+                Phone Number
+              </Label>
+              <Input
+                id="phone"
+                name="phone"
+                type="tel"
+                className="mt-1"
+                placeholder="Enter your phone number"
+                value={formData.phone}
+                onChange={handleChange}
+              />
+              {errors.phone && (
+                <p className="text-sm text-red-600">{errors.phone}</p>
+              )}
+            </div>
+            <div>
+              <Label
+                htmlFor="address"
+                className="text-sm font-medium text-gray-700"
+              >
+                Address
+              </Label>
+              <Input
+                id="address"
+                name="address"
+                className="mt-1"
+                placeholder="Enter your address"
+                value={formData.address}
+                onChange={handleChange}
+              />
+              {errors.address && (
+                <p className="text-sm text-red-600">{errors.address}</p>
+              )}
+            </div>
+            <div>
+              <ConfettiButton type="submit" className="w-full bg-black ">
+                Register
+              </ConfettiButton>
+            </div>
+          </form>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
