@@ -21,5 +21,15 @@ const userService = {
       throw error.response.data;
     }
   },
+  fetchUserRole: async () => {
+    try {
+      const response = await axiosInstance.get("/Users/role");
+      console.log(response.data);
+
+      return response.data;
+    } catch (error) {
+      throw error.response.data;
+    }
+  },
 };
 export default userService;

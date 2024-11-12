@@ -147,6 +147,8 @@ export default function CandidateManagement() {
                   <TableRow>
                     <TableHead className="w-[200px]">Name</TableHead>
                     <TableHead className="w-[200px]">Email</TableHead>
+                    <TableHead className="w-[200px]">Phone</TableHead>
+                    <TableHead className="w-[200px]">Address</TableHead>
                     <TableHead className="w-[150px]">Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
@@ -162,6 +164,14 @@ export default function CandidateManagement() {
                       <TableCell>
                         {" "}
                         {candidate?.userId?.email || "N/A"}
+                      </TableCell>
+                      <TableCell>
+                        {" "}
+                        {candidate?.userId?.phone || "N/A"}
+                      </TableCell>
+                      <TableCell>
+                        {" "}
+                        {candidate?.userId?.address || "N/A"}
                       </TableCell>
                       <TableCell>
                         <Badge

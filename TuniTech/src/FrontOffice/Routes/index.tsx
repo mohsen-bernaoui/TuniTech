@@ -10,6 +10,7 @@ import CandidateProfile from "../Candidate/CandidateDetails";
 import CandidateForm from "../Candidate/CandidateForm";
 import JobDetails from "../Jobs/ListJobsById/JobofferById";
 import Dashboard from "../Dashboard/Dashboard";
+import AdminRoute from "./AdminRoute";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -52,9 +53,13 @@ const router = createBrowserRouter([
         element: <JobDetails />,
       },
       {
-        path:"dashboard",
-        element:<Dashboard/>
-      }
+        path: "/dashboard",
+        element: (
+          <AdminRoute>
+            <Dashboard />
+          </AdminRoute>
+        ),
+      },
     ],
   },
   {

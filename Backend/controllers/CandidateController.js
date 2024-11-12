@@ -41,7 +41,7 @@ const getCandidates = async (req, res) => {
     // Fetch candidates, only non-archived, and populate the userId field with specific fields
     const candidates = await Candidate.find({ archived: false }).populate(
       "userId",
-      "email firstName lastName phone"
+      "email firstName lastName phone address"
     ); // Populates userId field, only including name and email
 
     res.status(200).json(candidates);
