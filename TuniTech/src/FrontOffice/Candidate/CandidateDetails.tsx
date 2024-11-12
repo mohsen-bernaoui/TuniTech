@@ -72,7 +72,7 @@ export default function CandidateProfile() {
 
   return (
     <div >
-      <Card className="w-full max-w-4xl mx-auto">
+      <Card className="w-full max-w-4xl mx-auto my-4">
         <CardHeader className="flex flex-row items-center justify-between">
           <div className="flex items-center space-x-4">
             <Avatar className="w-16 h-16">

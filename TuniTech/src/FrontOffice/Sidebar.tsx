@@ -119,7 +119,7 @@ function SidebarComponent({ isVisible }) {
                     <SidebarMenuButton className="flex items-center px-5 py-3 text-black hover:bg-gray-200 bg-gray-100 ">
                       <Link to="/profile" className="flex items-center w-full">
                         <User className="w-5 h-5 mr-3" />
-                        <span>Account</span>
+                        <span>See my Profile</span>
                       </Link>
                     </SidebarMenuButton>
                   </DropdownMenuItem>

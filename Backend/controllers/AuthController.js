@@ -17,7 +17,7 @@ const register = async (req, res) => {
       address,
     } = req.body;
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email, archived: false });
     if (user) {
       return res.status(400).json({ message: "User already exists" });
     }
@@ -55,7 +55,7 @@ const login = async (req, res) => {
   const { email, password } = req.body;
 
   try {
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email, archived: false });
     if (!user) {
       return res.status(400).json({ message: "Invalid email" });
     }

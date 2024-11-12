@@ -5,7 +5,6 @@ import { Outlet } from "react-router-dom";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Footer1 from "./Footer/Footer";
-
 const Layout = () => {
   const [isSidebarVisible, setIsSidebarVisible] = useState(true);
 
