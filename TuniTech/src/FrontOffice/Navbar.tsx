@@ -111,7 +111,7 @@ function Navbar({ toggleSidebar }) {
             button
           </Button>*/}
           <div className="border-r hidden md:inline"></div>
-          <Button variant="outline">Logout</Button>
+          <Button variant="outline">####</Button>
         </div>
         <div className="flex w-12 shrink lg:hidden items-end justify-end">
           <Button variant="ghost" onClick={() => setOpen(!isOpen)}>

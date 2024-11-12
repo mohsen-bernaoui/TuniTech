@@ -14,7 +14,7 @@ const candidateSchema = new mongoose.Schema(
     },
     documents: [{ type: mongoose.Schema.Types.ObjectId, ref: "Document" }],
     jobsApplied: [{ type: mongoose.Schema.Types.ObjectId, ref: "Job" }],
-
+    Job_Domains :[{ type: String , enum: ["Frontend", "Backend", "Fullstack", "DevOps", "Data Science", "Mobile", "UI/UX", "QA", "Other"]}], 
     // New education field with more details
     education: [
       {

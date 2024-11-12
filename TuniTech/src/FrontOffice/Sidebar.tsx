@@ -28,6 +28,7 @@ import {
   LogOut,
   User2,
   ChevronUp,
+  ChartArea,
 } from "lucide-react";
 import authService from "../services/Auth/authServices";
 import userService from "@/services/User/UserService";
@@ -38,6 +39,7 @@ const navItems = [
   { icon: FileText, label: "Applications", href: "/applications" },
   { icon: Calendar, label: "Interviews", href: "/interviews" },
   { icon: Bell, label: "Notifications", href: "/notifications" },
+  { icon: ChartArea,label:"Dashboard",href:"/dashboard" },
   // { icon: User, label: "Profile", href: "/profile" },
 ];
 
