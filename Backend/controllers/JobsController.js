@@ -152,6 +152,7 @@ const checkIfApplied = async (req, res) => {
 
     // Find the job based on the job ID passed in the request parameters
     const job = await Job.findById(req.params.id, { archived: false });
+    if (!job) return res.status(404).json({ message: "Job not found" });
 
     // Check if the candidate has already applied to this job
     if (candidate.jobsApplied.includes(job._id)) {

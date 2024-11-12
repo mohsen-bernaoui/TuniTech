@@ -8,7 +8,7 @@ const axiosInstance = axios.create({
   withCredentials: true,
 });
 // Define the exception routes
-const exceptionRoutes = [];
+const exceptionRoutes = ["/Users/LoggedIn"];
 
 // Set up interceptors
 setupInterceptors(axiosInstance, exceptionRoutes);
