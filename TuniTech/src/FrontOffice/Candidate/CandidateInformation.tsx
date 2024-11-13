@@ -8,11 +8,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import {
@@ -26,24 +24,10 @@ import {
   CalendarIcon,
   BriefcaseIcon,
   FileTextIcon,
-  LinkIcon,
   SearchIcon,
   XIcon,
 } from "lucide-react";
-
-// Mock data
 const candidateData = {
-  userId: {
-    _id: "12345",
-    email: "john.doe@example.com",
-    firstName: "John",
-    lastName: "Doe",
-    dob: "1990-01-01",
-    gender: "Male",
-    phone: "+1234567890",
-    address: "123 Main St, Anytown, USA",
-  },
-  status: "in review",
   documents: [
     {
       _id: "doc1",
@@ -119,17 +103,11 @@ const candidateData = {
         "Assisted in the development of mobile applications using React Native. Participated in code reviews and implemented bug fixes.",
     },
   ],
-  socialLinks: {
-    linkedIn: "https://www.linkedin.com/in/johndoe",
-    github: "https://github.com/johndoe",
-    personalWebsite: "https://www.johndoe.com",
-  },
   history: [
     { status: "new", date: "2023-01-01" },
     { status: "in review", date: "2023-02-15" },
   ],
 };
-
 const skillsList = [
   { name: "JavaScript", type: "Frontend" },
   { name: "React", type: "Frontend" },
@@ -153,10 +131,15 @@ const skillsList = [
   { name: "Git", type: "Version Control" },
 ];
 
-const skillTypes = ["All", "Frontend", "Backend", "Database", "DevOps", "Version Control"];
-
-
-function Profile() {
+const skillTypes = [
+  "All",
+  "Frontend",
+  "Backend",
+  "Database",
+  "DevOps",
+  "Version Control",
+];
+function CandidateInformation() {
   const [candidate, setCandidate] = useState(candidateData);
   const [selectedSkills, setSelectedSkills] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -184,78 +167,13 @@ function Profile() {
   };
 
   const filteredSkills = skillsList.filter((skill) => {
-    const matchesSearch = skill.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = skill.name
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
     const matchesType = selectedType === "All" || skill.type === selectedType;
     return matchesSearch && matchesType;
   });
-
   return (
-    <div className="container mx-auto p-4">
-      <Card className="mb-6">
-        <CardHeader>
-          <div className="flex items-center space-x-4">
-            <Avatar className="h-20 w-20">
-              <AvatarImage
-                src="/placeholder-avatar.jpg"
-                alt={`${candidate.userId.firstName} ${candidate.userId.lastName}`}
-              />
-              <AvatarFallback>
-                {candidate.userId.firstName[0]}
-                {candidate.userId.lastName[0]}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <CardTitle>
-                {candidate.userId.firstName} {candidate.userId.lastName}
-              </CardTitle>
-              <CardDescription>{candidate.userId.email}</CardDescription>
-              <Badge variant="outline" className="mt-2">
-                {candidate.status}
-              </Badge>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <p>
-                <strong>Phone:</strong> {candidate.userId.phone}
-              </p>
-              <p>
-                <strong>Address:</strong> {candidate.userId.address}
-              </p>
-            </div>
-            <div>
-              <p>
-                <strong>Date of Birth:</strong>{" "}
-                {new Date(candidate.userId.dob).toLocaleDateString()}
-              </p>
-              <p>
-                <strong>Gender:</strong> {candidate.userId.gender}
-              </p>
-            </div>
-          </div>
-          <Separator className="my-4" />
-          <div className="flex space-x-4">
-            {Object.entries(candidate.socialLinks).map(([key, value]) => (
-              <a
-                key={key}
-                href={value}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center text-blue-500 hover:text-blue-700"
-              >
-                <LinkIcon className="w-4 h-4 mr-1" />
-                {key.charAt(0).toUpperCase() + key.slice(1)}
-              </a>
-            ))}
-          </div>
-        </CardContent>
-        <CardFooter>
-          <Button>Edit Profile</Button>
-        </CardFooter>
-      </Card>
-
       <Tabs defaultValue="education" className="w-full">
         <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="education">Education</TabsTrigger>
@@ -433,7 +351,9 @@ function Profile() {
           <Card>
             <CardHeader>
               <CardTitle>Skills</CardTitle>
-              <CardDescription>Select your skills from the list below</CardDescription>
+              <CardDescription>
+                Select your skills from the list below
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="flex flex-col space-y-4">
@@ -463,7 +383,10 @@ function Profile() {
                 <ScrollArea className="h-[300px] pr-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {filteredSkills.map((skill) => (
-                      <div key={skill.name} className="flex items-center space-x-2">
+                      <div
+                        key={skill.name}
+                        className="flex items-center space-x-2"
+                      >
                         <Checkbox
                           id={skill.name}
                           checked={selectedSkills.includes(skill.name)}
@@ -488,14 +411,22 @@ function Profile() {
               <div className="flex justify-between items-center w-full mb-2">
                 <div className="text-sm font-semibold">Selected Skills:</div>
                 {selectedSkills.length > 0 && (
-                  <Button variant="ghost" size="sm" onClick={handleClearAllSkills}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleClearAllSkills}
+                  >
                     Clear All
                   </Button>
                 )}
               </div>
               <div className="flex flex-wrap gap-2">
                 {selectedSkills.map((skill) => (
-                  <Badge key={skill} variant="secondary" className="text-xs flex items-center">
+                  <Badge
+                    key={skill}
+                    variant="secondary"
+                    className="text-xs flex items-center"
+                  >
                     {skill}
                     <Button
                       variant="ghost"
@@ -512,8 +443,6 @@ function Profile() {
           </Card>
         </TabsContent>
       </Tabs>
-    </div>
   );
 }
-
-export default Profile;
+export default CandidateInformation;

@@ -43,25 +43,22 @@ const navItems = [
   // { icon: User, label: "Profile", href: "/profile" },
 ];
 
-function SidebarComponent({ isVisible }) {
+function SidebarComponent() {
   const location = useLocation();
   const [userName, setUser] = React.useState(null);
   const handleLogout = () => {
     authService.logout();
     navigate("/login");
   };
-  useEffect(() => {
-    userService.getLogedInUser().then((data) => {
-      setUser(data);
-    });
-  }, []);
+  // useEffect(() => {
+  //   userService.getLogedInUser().then((data) => {
+  //     setUser(data);
+  //   });
+  // }, []);
   return (
     <SidebarProvider>
       <Sidebar
-        className={`mt-20 transition-transform duration-300 ease-in-out ${
-          isVisible ? "translate-x-0" : "-translate-x-full"
-        }`}
-        // className="mt-20 transition-transform duration-300 ease-in-out"
+        className="mt-20 transition-transform duration-300 ease-in-out"
         variant="floating"
         collapsible="icon"
         style={{ zIndex: 5 }}
@@ -107,7 +104,7 @@ function SidebarComponent({ isVisible }) {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <SidebarMenuButton>
-                    <User2 /> {userName?.firstName}
+                    {/* <User2 /> {userName?.firstName} */}
                     <ChevronUp className="ml-auto" />
                   </SidebarMenuButton>
                 </DropdownMenuTrigger>

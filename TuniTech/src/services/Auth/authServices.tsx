@@ -36,7 +36,7 @@ const authService = {
     try {
       await axiosInstance.get("/Auth/logout");
       localStorage.removeItem("token");
-      window.location.href = "/Auth/sign-in";
+      window.location.href = "/home";
     } catch (error) {
       throw error.response.data;
     }
