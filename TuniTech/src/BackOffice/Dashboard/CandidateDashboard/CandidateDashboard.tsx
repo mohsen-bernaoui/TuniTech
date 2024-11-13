@@ -42,6 +42,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Link } from "react-router-dom";
+import UserProfile from "@/FrontOffice/Profile/UserProfile";
 
 export default function CandidateDashboard() {
   const [loading, setLoading] = useState(true);
@@ -373,16 +374,8 @@ export default function CandidateDashboard() {
                                 <DialogHeader>
                                   <DialogTitle>Candidate Details</DialogTitle>
                                 </DialogHeader>
-                                <div className="grid gap-4 py-4">
-                                  <div>
-                                    <h3 className="font-semibold">Name</h3>
-                                    <p>{selectedCandidate?.name}</p>
-                                  </div>
-                                  <div>
-                                    <h3 className="font-semibold">Email</h3>
-                                    <p>{selectedCandidate?.email}</p>
-                                  </div>
-                                  {/* Add more candidate details here */}
+                                <div className=" w-full">
+                                  <UserProfile />
                                 </div>
                               </DialogContent>
                             </Dialog>
