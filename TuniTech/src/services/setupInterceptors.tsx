@@ -7,11 +7,14 @@ import authService from "./Auth/authServices";
 const token = localStorage.getItem("token");
 
 const setupInterceptors = (axiosInstance, exceptionRoutes) => {
+
   // Request Interceptor
   axiosInstance.interceptors.request.use(
     function (config) {
       if (!exceptionRoutes.includes(config.url)) {
         config.headers["authorization"] = token;
+      } else {
+        // console.log("Request Interceptor Bypassed:", config);
       }
       return config;
     },
@@ -30,18 +33,23 @@ const setupInterceptors = (axiosInstance, exceptionRoutes) => {
       if (!exceptionRoutes.includes(originalRequest.url) && error.response) {
         if (error.response.status === 401 && !originalRequest._retry) {
           originalRequest._retry = true;
+          // console.log("ERROR 401", error.response.data.message);
+          // console.log("Unauthorized, refreshing token...");
+
           try {
-            const response = await axiosInstance.get("/Auth/refreshToken");
-            const { token: newToken } = response.data;
+            const newToken = await authService.refreshToken();
             if (!newToken) {
-              window.location.href = "/login";
+              await authService.logout();
               return Promise.reject(error);
             }
-            localStorage.setItem("token", newToken);
+           localStorage.setItem("token", newToken);
+            window.location.reload();
             originalRequest.headers["authorization"] = newToken;
             return axiosInstance(originalRequest);
           } catch (refreshError) {
-            window.location.href = "/login";
+            // console.log("Refresh token failed:", refreshError);
+            await authService.logout();
+
             return Promise.reject(refreshError);
           }
         }
