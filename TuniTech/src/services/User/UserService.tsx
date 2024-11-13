@@ -25,7 +25,6 @@ const userService = {
     try {
       const response = await axiosInstance.get("/Users/role");
       console.log(response.data);
-
       return response.data;
     } catch (error) {
       throw error.response.data;

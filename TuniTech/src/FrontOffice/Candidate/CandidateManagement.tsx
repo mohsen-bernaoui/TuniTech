@@ -107,11 +107,6 @@ export default function CandidateManagement() {
           <CardTitle className="text-2xl font-bold">
             Candidate Management
           </CardTitle>
-          <Link to="/candidates/new">
-            <Button>
-              <Plus className="mr-2 h-4 w-4" /> Create New Candidate
-            </Button>
-          </Link>
         </CardHeader>
         {isLoading ? (
           jobSkeleton() // Show the skeleton loader

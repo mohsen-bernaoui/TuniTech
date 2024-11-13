@@ -24,9 +24,10 @@ const createCandidate = async (req, res) => {
 // Get a candidate profile by ID
 const getCandidate = async (req, res) => {
   try {
-    const candidate = await Candidate.findById(req.params.id).populate(
-      "documents jobsApplied"
-    );
+    const candidate = await Candidate.find({
+      _id: req.params.id,
+      archived: false,
+    }).populate("userId", "email firstName lastName phone address");
     if (!candidate)
       return res.status(404).json({ message: "Candidate not found" });
     res.json(candidate);
@@ -85,6 +86,21 @@ const archiveCandidate = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+// Archive a candidate profile
+const unarchiveCandidate = async (req, res) => {
+  try {
+    const candidate = await Candidate.findByIdAndUpdate(
+      req.params.id,
+      { archived: false },
+      { new: true }
+    );
+    if (!candidate)
+      return res.status(404).json({ message: "Candidate not found" });
+    res.json({ message: "Candidate archived", candidate });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
 
 // Export all the functions
 module.exports = {
@@ -93,4 +109,5 @@ module.exports = {
   getCandidates,
   updateCandidate,
   archiveCandidate,
+  unarchiveCandidate,
 };

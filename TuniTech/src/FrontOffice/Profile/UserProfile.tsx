@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 
 import { LinkIcon } from "lucide-react";
+import userService from "@/services/User/UserService";
 const candidateData = {
   userId: {
     _id: "12345",
@@ -33,6 +34,7 @@ const candidateData = {
 };
 function UserProfile() {
   const [candidate, setCandidate] = useState(candidateData);
+
   return (
     <Card className="mb-6">
       <CardHeader>

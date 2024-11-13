@@ -20,60 +20,113 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import { Button } from "@/components/ui/button";
+
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Eye, Edit, Archive, Search } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import candidateServices from "@/services/Candidates/candidateServices";
+
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Link } from "react-router-dom";
 
 export default function CandidateDashboard() {
-  const [candidates, setCandidates] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const [candidates, setCandidates] = useState([]);
+  const [filteredCandidates, setFilteredCandidates] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const [archiveFilter, setArchiveFilter] = useState("all");
+  const [selectedCandidate, setSelectedCandidate] = useState(null);
+
+  const loadCandidates = async () => {
+    setLoading(true); // Set loading state to true while fetching
+    try {
+      const data = await candidateServices.getCandidates();
+      setCandidates(data);
+      setFilteredCandidates(data);
+    } catch (error) {
+      console.error("Failed to fetch jobs", error);
+    } finally {
+      setLoading(false); // Set loading state to false once data is fetched
+    }
+  };
   useEffect(() => {
-    // Simulating API call
-    setTimeout(() => {
-      setCandidates([
-        {
-          id: 1,
-          name: "John Doe",
-          status: "new",
-          jobsApplied: 3,
-          experience: 2,
-        },
-        {
-          id: 2,
-          name: "Jane Smith",
-          status: "in review",
-          jobsApplied: 5,
-          experience: 4,
-        },
-        {
-          id: 3,
-          name: "Bob Johnson",
-          status: "interview",
-          jobsApplied: 2,
-          experience: 1,
-        },
-        {
-          id: 4,
-          name: "Alice Williams",
-          status: "hired",
-          jobsApplied: 4,
-          experience: 3,
-        },
-        {
-          id: 5,
-          name: "Charlie Brown",
-          status: "rejected",
-          jobsApplied: 1,
-          experience: 0,
-        },
-      ]);
-      setLoading(false);
-    }, 1500);
+    loadCandidates();
   }, []);
 
-  const candidateScatterData = candidates.map((c) => ({
-    x: c.jobsApplied,
-    y: c.experience,
-    z: c.name,
+  useEffect(() => {
+    const filtered = candidates.filter(
+      (candidate) =>
+        candidate.userId.email
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase()) &&
+        (statusFilter === "all" || candidate.status === statusFilter)
+    );
+    setFilteredCandidates(filtered);
+  }, [searchTerm, statusFilter, candidates]);
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case "new":
+        return "bg-blue-100 text-blue-800";
+      case "in review":
+        return "bg-yellow-100 text-yellow-800";
+      case "interview":
+        return "bg-purple-100 text-purple-800";
+      case "hired":
+        return "bg-green-100 text-green-800";
+      case "rejected":
+        return "bg-red-100 text-red-800";
+      default:
+        return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  const candidateScatterData = candidates?.map((c) => ({
+    x: c.jobsApplied.length,
+    y: c.workExperience.length,
+    z: c.status,
   }));
+
+  const handleViewDetails = (candidate) => {
+    setSelectedCandidate(candidate);
+  };
+
+  const handleCandidateArchive = async (id) => {
+    try {
+      const resp = await candidateServices.archiveCandidate(id);
+      console.log(resp.message);
+      loadCandidates();
+    } catch (error) {
+      console.error("Failed to fetch jobs", error);
+    }
+  };
+
+  const handleCandidateUnArchive = async (id) => {
+    try {
+      const resp = await candidateServices.unarchiveCandidate(id);
+      console.log(resp.message);
+      loadCandidates();
+    } catch (error) {
+      console.error("Failed to fetch jobs", error);
+    }
+  };
 
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -184,45 +237,202 @@ export default function CandidateDashboard() {
           <CardTitle>Recent Candidates</CardTitle>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Jobs Applied</TableHead>
-                <TableHead>Experience</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading
-                ? Array(5)
+          <div className="flex flex-col sm:flex-row justify-between items-center mb-6 space-y-4 sm:space-y-0 sm:space-x-4">
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search email domains..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-8"
+              />
+            </div>
+            <Select onValueChange={setStatusFilter} defaultValue="all">
+              <SelectTrigger className="w-full sm:w-40">
+                <SelectValue placeholder="Filter by status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Statuses</SelectItem>
+                <SelectItem value="new">New</SelectItem>
+                <SelectItem value="in review">In Review</SelectItem>
+                <SelectItem value="interview">Interview</SelectItem>
+                <SelectItem value="hired">Hired</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select onValueChange={setArchiveFilter} defaultValue="all">
+              <SelectTrigger className="w-full sm:w-40">
+                <SelectValue placeholder="Filter by archive" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Candidates</SelectItem>
+                <SelectItem value="archived">Archived</SelectItem>
+                <SelectItem value="non-archived">Non-Archived</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                {" "}
+                <TableRow>
+                  {" "}
+                  <TableHead className="w-[200px]">Name</TableHead>{" "}
+                  <TableHead className="w-[200px]">Email</TableHead>{" "}
+                  <TableHead className="w-[200px]">Phone</TableHead>{" "}
+                  <TableHead className="w-[200px]">Address</TableHead>{" "}
+                  <TableHead className="w-[150px]">Status</TableHead>{" "}
+                  <TableHead className="text-right">Actions</TableHead>{" "}
+                </TableRow>{" "}
+              </TableHeader>
+              <TableBody>
+                {loading ? (
+                  Array(5)
                     .fill(0)
                     .map((_, index) => (
                       <TableRow key={index}>
                         <TableCell>
+                          <Skeleton className="h-4 w-[200px]" />
+                        </TableCell>
+                        <TableCell>
+                          <Skeleton className="h-4 w-[200px]" />
+                        </TableCell>
+                        <TableCell>
+                          <Skeleton className="h-4 w-[200px]" />
+                        </TableCell>
+                        <TableCell>
+                          <Skeleton className="h-4 w-[200px]" />
+                        </TableCell>
+                        <TableCell>
                           <Skeleton className="h-4 w-[150px]" />
                         </TableCell>
                         <TableCell>
-                          <Skeleton className="h-4 w-[100px]" />
-                        </TableCell>
-                        <TableCell>
-                          <Skeleton className="h-4 w-[50px]" />
-                        </TableCell>
-                        <TableCell>
-                          <Skeleton className="h-4 w-[50px]" />
+                          <Skeleton className="h-4 w-[100px] float-right" />
                         </TableCell>
                       </TableRow>
                     ))
-                : candidates.map((candidate) => (
-                    <TableRow key={candidate.id}>
-                      <TableCell>{candidate.name}</TableCell>
-                      <TableCell>{candidate.status}</TableCell>
-                      <TableCell>{candidate.jobsApplied}</TableCell>
-                      <TableCell>{candidate.experience} years</TableCell>
-                    </TableRow>
-                  ))}
-            </TableBody>
-          </Table>
+                ) : (
+                  // Render actual data here when not loading
+                  <>
+                    {filteredCandidates.map((candidate) => (
+                      <TableRow key={candidate?._id}>
+                        <TableCell className="font-medium">
+                          {" "}
+                          {candidate?.userId?.firstName +
+                            " " +
+                            candidate?.userId?.lastName || "N/A"}{" "}
+                        </TableCell>{" "}
+                        <TableCell>
+                          {" "}
+                          {candidate?.userId?.email || "N/A"}
+                        </TableCell>{" "}
+                        <TableCell>
+                          {" "}
+                          {candidate?.userId?.phone || "N/A"}
+                        </TableCell>{" "}
+                        <TableCell>
+                          {" "}
+                          {candidate?.userId?.address || "N/A"}{" "}
+                        </TableCell>{" "}
+                        <TableCell>
+                          {" "}
+                          <Badge
+                            className={`${getStatusColor(candidate?.status)}`}
+                          >
+                            {" "}
+                            {candidate?.status || "Unknown"}{" "}
+                          </Badge>{" "}
+                        </TableCell>{" "}
+                        <TableCell className="text-right">
+                          {" "}
+                          <div className="flex justify-end space-x-2">
+                            {" "}
+                            <Link to={`/candidates/${candidate?._id}`}>
+                              {" "}
+                              <Button variant="outline" size="icon">
+                                {" "}
+                                <Eye className="h-4 w-4" />{" "}
+                              </Button>{" "}
+                            </Link>
+                            <Dialog>
+                              <DialogTrigger asChild>
+                                <Button
+                                  variant="outline"
+                                  size="icon"
+                                  onClick={() =>
+                                    handleViewDetails({
+                                      name: "John Doe",
+                                      email: "john@example.com",
+                                    })
+                                  }
+                                >
+                                  <Eye className="h-4 w-4" />
+                                </Button>
+                              </DialogTrigger>
+                              <DialogContent>
+                                <DialogHeader>
+                                  <DialogTitle>Candidate Details</DialogTitle>
+                                </DialogHeader>
+                                <div className="grid gap-4 py-4">
+                                  <div>
+                                    <h3 className="font-semibold">Name</h3>
+                                    <p>{selectedCandidate?.name}</p>
+                                  </div>
+                                  <div>
+                                    <h3 className="font-semibold">Email</h3>
+                                    <p>{selectedCandidate?.email}</p>
+                                  </div>
+                                  {/* Add more candidate details here */}
+                                </div>
+                              </DialogContent>
+                            </Dialog>
+                            <Link to={`/candidates/${candidate?._id}/edit`}>
+                              {" "}
+                              <Button variant="outline" size="icon">
+                                {" "}
+                                <Edit className="h-4 w-4" />{" "}
+                              </Button>{" "}
+                            </Link>{" "}
+                            {!candidate?.archived ? (
+                              <>
+                                {" "}
+                                <Button
+                                  variant="outline"
+                                  size="icon"
+                                  onClick={() =>
+                                    handleCandidateArchive(candidate?._id)
+                                  }
+                                  style={{ backgroundColor: "red" }}
+                                >
+                                  {" "}
+                                  <Archive className="h-4 w-4" />{" "}
+                                </Button>{" "}
+                              </>
+                            ) : (
+                              <>
+                                {" "}
+                                <Button
+                                  variant="outline"
+                                  size="icon"
+                                  onClick={() =>
+                                    handleCandidateUnArchive(candidate?._id)
+                                  }
+                                  style={{ backgroundColor: "limegreen" }}
+                                >
+                                  {" "}
+                                  <Archive className="h-4 w-4" />{" "}
+                                </Button>{" "}
+                              </>
+                            )}{" "}
+                          </div>{" "}
+                        </TableCell>{" "}
+                      </TableRow>
+                    ))}
+                  </>
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
     </div>

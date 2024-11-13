@@ -50,7 +50,15 @@ const candidateServices = {
   },
   archiveCandidate: async (id) => {
     try {
-      const response = await axiosInstance.delete(`/Candidates/${id}`);
+      const response = await axiosInstance.put(`/Candidates/archive/${id}`);
+      return response.data;
+    } catch (error) {
+      throw error.response.data;
+    }
+  },
+  unarchiveCandidate: async (id) => {
+    try {
+      const response = await axiosInstance.put(`/Candidates/unarchive/${id}`);
       return response.data;
     } catch (error) {
       throw error.response.data;
