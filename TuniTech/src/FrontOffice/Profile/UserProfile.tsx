@@ -3,16 +3,12 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import userService from "@/services/User/UserService";
-import { LinkIcon } from "lucide-react";
 
 function UserProfile({ userId }) {
   const [userData, setUserData] = useState(null);
@@ -22,7 +18,7 @@ function UserProfile({ userId }) {
     const fetchUserData = async () => {
       try {
         const data = await userService.getUser(userId);
-        setUserData(data);
+        setUserData(data.user);
         setLoading(false);
       } catch (error) {
         console.error('Error fetching user data:', error);
@@ -38,6 +34,8 @@ function UserProfile({ userId }) {
   if (loading) return <div>Loading...</div>;
   if (!userData) return <div>No user data found</div>;
 
+  const initials = `${userData.firstName?.[0] || ''}${userData.lastName?.[0] || ''}`;
+
   return (
     <Card className="mb-6">
       <CardHeader>
@@ -47,10 +45,7 @@ function UserProfile({ userId }) {
               src="/placeholder-avatar.jpg"
               alt={`${userData.firstName} ${userData.lastName}`}
             />
-            <AvatarFallback>
-              {userData.firstName[0]}
-              {userData.lastName[0]}
-            </AvatarFallback>
+            <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
           <div>
             <CardTitle>

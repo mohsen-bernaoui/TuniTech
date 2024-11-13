@@ -54,21 +54,24 @@ export default function UserDashboard() {
   }, [])
 
   useEffect(() => {
-    let result = users
+    let result = users;
     if (roleFilter !== "all") {
-      result = result.filter(user => user.role === roleFilter)
+      result = result.filter(user => user.role === roleFilter);
     }
     if (archivedFilter !== "all") {
-      result = result.filter(user => user.isArchived === (archivedFilter === "archived"))
+      result = result.filter(user => 
+        archivedFilter === "archived" ? user.archived : !user.archived
+      );
     }
     if (startDate && endDate) {
       result = result.filter(user => {
-        const userDate = new Date(user.createdAt)
-        return isWithinInterval(userDate, { start: startDate, end: endDate })
-      })
+        const userDate = new Date(user.createdAt);
+        return isWithinInterval(userDate, { start: startDate, end: endDate });
+      });
     }
-    setFilteredUsers(result)
-  }, [users, roleFilter, archivedFilter, startDate, endDate])
+    setFilteredUsers(result);
+  }, [users, roleFilter, archivedFilter, startDate, endDate]);
+  
 
   const toggleArchive = (userId) => {
     const userToToggle = users.find(user => user._id === userId);
