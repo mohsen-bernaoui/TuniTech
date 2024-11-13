@@ -8,7 +8,7 @@ const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 
 // Get logged in user
-router.get("/LoggedIn", authenticate, userController.getLogedInUser);
+router.get("/LoggedIn", userController.getLogedInUser);
 
 router.get("/role", authenticate, async (req, res) => {
   try {

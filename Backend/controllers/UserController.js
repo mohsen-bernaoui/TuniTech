@@ -5,7 +5,7 @@ const jwt = require("jsonwebtoken");
 // Get all users
 const getLogedInUser = async (req, res) => {
   try {
-    const token = req.headers.authorization;
+    const token = req.cookies.refreshToken;
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findById(decoded.id);
     //only return user firstName
