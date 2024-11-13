@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
-import Profile from "../Candidate/Profile";
+import Profile from "../Profile/Profile";
 import LoginComponent from "../Auth/login";
 import RegisterComponent from "../Auth/register";
 import HomePage from "../Homepage";
@@ -9,7 +9,7 @@ import CandidateProfile from "../Candidate/CandidateDetails";
 import CandidateForm from "../Candidate/CandidateForm";
 import JobDetails from "../Jobs/ListJobsById/JobofferById";
 import JobOffer from "../Jobs/ListJobs/Joboffer";
-import Dashboard from "../Dashboard/Dashboard";
+import Dashboard from "../../BackOffice/Dashboard/Dashboard";
 import Layout from "../Layout";
 import { jwtDecode } from "jwt-decode";
 
