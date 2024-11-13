@@ -1,6 +1,7 @@
 // jobController.js
 const Job = require("../models/Job");
 const Candidate = require("../models/Candidate");
+const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 // Get all non-archived jobs
 const getAllJobs = async (req, res) => {
@@ -96,6 +97,9 @@ const applyForJob = async (req, res) => {
     // Get the token from the authorization header
     const token = req.headers.authorization;
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    // Update user role to Candidate (Marouene)
+    await User.findByIdAndUpdate(decoded.id, { role: "Candidate" });
 
     // Find the candidate using the decoded user ID
     let candidate = await Candidate.findOne({

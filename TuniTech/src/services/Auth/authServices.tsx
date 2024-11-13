@@ -1,5 +1,5 @@
-import axios from "axios";
 import setupInterceptors from "../setupInterceptors";
+import axios from "axios";
 import { jwtDecode } from "jwt-decode";
 const BASE_URL = "http://localhost:3000"; // Replace with your backend URL
 

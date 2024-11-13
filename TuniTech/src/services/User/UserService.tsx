@@ -24,12 +24,46 @@ const userService = {
   fetchUserRole: async () => {
     try {
       const response = await axiosInstance.get("/Users/role");
-      console.log(response.data);
+      // console.log(response.data);
 
       return response.data;
     } catch (error) {
       throw error.response.data;
     }
   },
+  getAllUsers: async () => {
+    try {
+      const response = await axiosInstance.get("/Users/all");
+      return response.data.user;
+    } catch (error) {
+      throw error.response.data;
+    }
+  },
+  archiveUser: async (id) => {
+    try {
+      const response = await axiosInstance.patch(`/Users/${id}/archive`);
+      return response.data;
+    } catch (error) {
+      throw error.response.data;
+    }
+  },
+  unarchiveUser: async (id) => {
+    try {
+      const response = await axiosInstance.patch(`/Users/${id}/unarchive`);
+      return response.data;
+    } catch (error) {
+      throw error.response.data;
+    }
+  },
+  getUser: async (id) => {
+    try {
+      const response = await axiosInstance.get(`/Users/${id}`);
+      return response.data;
+    } catch (error) {
+      throw error.response.data;
+    }
+  },
+  
+  
 };
 export default userService;

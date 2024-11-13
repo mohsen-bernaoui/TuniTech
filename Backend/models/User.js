@@ -10,8 +10,8 @@ const userSchema = new mongoose.Schema(
     gender: { type: String, enum: ["Male", "Female"], required: true },
     role: {
       type: String,
-      enum: ["Admin", "Candidate"],
-      default: "Candidate",
+      enum: ["Admin", "Candidate","User"],
+      default: "User",
     },
     phone: { type: String },
     address: { type: String },

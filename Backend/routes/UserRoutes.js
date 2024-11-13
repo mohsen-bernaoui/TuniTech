@@ -4,11 +4,16 @@ const router = express.Router();
 const authenticate = require("../Middleware/authMiddleware");
 const isAdmin = require("../Middleware/isAdmin");
 const userController = require("../controllers/UserController");
+
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 
+
+
 // Get logged in user
 router.get("/LoggedIn", userController.getLogedInUser);
+
+
 
 router.get("/role", authenticate, async (req, res) => {
   try {
@@ -26,5 +31,14 @@ router.get("/role", authenticate, async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 });
+
+// Add this new route for getting all users
+router.get("/all", userController.getUsers);
+
+router.get("/:id",  userController.getUser);
+router.put("/:id",  userController.updateUser);
+router.patch("/:id/archive", userController.archiveUser);
+router.patch("/:id/unarchive", userController.unarchiveUser);
+
 
 module.exports = router;
