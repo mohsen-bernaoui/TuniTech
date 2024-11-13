@@ -1,20 +1,17 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
-  X,
-  Menu,
   User,
   Briefcase,
-  LogIn,
-  UserPlus,
   Home,
   FileText,
   Settings,
+  ChevronUp,
+  LogOut,
 } from "lucide-react";
 import WordRotate from "@/components/ui/word-rotate";
 import { RainbowButton } from "@/components/ui/rainbow-button";
@@ -30,6 +27,17 @@ import LoginComponent from "./Auth/login";
 import RegisterComponent from "./Auth/register";
 import { jwtDecode } from "jwt-decode";
 import { Separator } from "@radix-ui/react-separator";
+import userService from "@/services/User/UserService";
+import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
+import {
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import authService from "@/services/Auth/authServices";
 
 // Dummy Sign In and Register forms
 const SignInForm = () => <LoginComponent />;
@@ -71,6 +79,7 @@ const menuItems = [
 ];
 
 export default function NavbarComponent() {
+  const [Username, setUsername] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const [activeForm, setActiveForm] = useState("signin");
   const [alternatingText, setAlternatingText] = useState("Sign In");
@@ -78,7 +87,12 @@ export default function NavbarComponent() {
   // Check login status and role
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
-
+  useEffect(() => {
+    userService.getLogedInUser().then((data) => {
+      console.log("🚀 ~ userService.getLogedInUser ~ data:", data);
+      setUsername(data.firstName);
+    });
+  }, []);
   useEffect(() => {
     const interval = setInterval(() => {
       setAlternatingText((prev) =>
@@ -95,9 +109,12 @@ export default function NavbarComponent() {
     if (token) {
       setIsLoggedIn(true);
       const decodedToken = jwtDecode(token);
-      setIsAdmin(decodedToken?.role === "admin");
+      setIsAdmin(decodedToken?.role === "Admin");
     }
   }, []);
+  const handleLogout = () => {
+    authService.logout();
+  };
 
   // Filter menu items based on authentication and role
   const visibleMenuItems = menuItems.filter((item) => {
@@ -217,7 +234,48 @@ export default function NavbarComponent() {
                   </DialogContent>
                 </Dialog>
               ) : (
-                <p className="text-primary font-semibold">Logged In</p>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button>
+                      <User className="w-5 h-5 mr-2" />
+                      {Username} 
+                      <ChevronUp className="ml-auto" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    className="w-60 rounded-xl"
+                    align="center"
+                    side="bottom"
+                  >
+                    <DropdownMenuLabel className="text-xs text-muted-foreground">
+                      Settings
+                    </DropdownMenuLabel>
+                    <DropdownMenuItem>
+                      <Button className="flex items-center w-full h-full text-black hover:bg-gray-200 bg-gray-100 ">
+                        <Link
+                          to="/profile"
+                          className="flex items-center w-full"
+                        >
+                          <User className="w-5 h-5 mr-3" />
+                          <span>See my Profile</span>
+                        </Link>
+                      </Button>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>
+                      <span>Billing</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>
+                      <Button
+                        onClick={handleLogout}
+                        className="flex items-center w-full h-full text-white hover:bg-red-700 bg-red-600 hover:text-white"
+                      >
+                        <LogOut className="w-5 h-5 mr-3" />
+                        LogOut
+                      </Button>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
             </div>
           </div>

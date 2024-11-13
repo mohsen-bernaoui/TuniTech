@@ -6,6 +6,6 @@ const isAdmin = require("../Middleware/isAdmin");
 const userController = require("../controllers/UserController");
 
 // Get logged in user
-router.get("/LoggedIn", authenticate, userController.getLogedInUser);
+router.get("/LoggedIn", userController.getLogedInUser);
 
 module.exports = router;
