@@ -1,20 +1,13 @@
-/**
- * Function to set up Axios interceptors with exception routes.
- * @param {object} axiosInstance - The Axios instance to set up interceptors on.
- * @param {array} exceptionRoutes - Array of routes to be excluded from interceptors.
- */
 import authService from "./Auth/authServices";
-const token = localStorage.getItem("token");
 
 const setupInterceptors = (axiosInstance, exceptionRoutes) => {
+  let token = localStorage.getItem("token");
 
   // Request Interceptor
   axiosInstance.interceptors.request.use(
     function (config) {
       if (!exceptionRoutes.includes(config.url)) {
         config.headers["authorization"] = token;
-      } else {
-        // console.log("Request Interceptor Bypassed:", config);
       }
       return config;
     },
@@ -25,35 +18,52 @@ const setupInterceptors = (axiosInstance, exceptionRoutes) => {
 
   // Response Interceptor
   axiosInstance.interceptors.response.use(
-    (response) => {
-      return response;
-    },
+    (response) => response,
     async function (error) {
       const originalRequest = error.config;
-      if (!exceptionRoutes.includes(originalRequest.url) && error.response) {
-        if (error.response.status === 401 && !originalRequest._retry) {
+
+      // Immediately log out if "jwt must be provided" error is encountered
+      if (
+        !exceptionRoutes.includes(originalRequest.url) &&
+        error.response &&
+        error.response.data.message === "jwt must be provided"
+      ) {
+        await authService.logout();
+        return Promise.reject(error); // Reject without retrying
+      }
+
+      // Handle other JWT or authorization-related errors
+      if (
+        !exceptionRoutes.includes(originalRequest.url) &&
+        error.response &&
+        (error.response.status === 401 ||
+          error.response.data.message.includes("Invalid token") ||
+          error.response.data.message.includes("Token expired") ||
+          error.response.data.message.includes("Access denied"))
+      ) {
+        if (!originalRequest._retry) {
           originalRequest._retry = true;
-          // console.log("ERROR 401", error.response.data.message);
-          // console.log("Unauthorized, refreshing token...");
 
           try {
             const newToken = await authService.refreshToken();
             if (!newToken) {
               await authService.logout();
-              return Promise.reject(error);
+              return Promise.reject(error); // Reject without retrying
             }
-           localStorage.setItem("token", newToken);
-            window.location.reload();
+
+            // Update token and retry the request with the new token
+            localStorage.setItem("token", newToken);
+            token = newToken;
             originalRequest.headers["authorization"] = newToken;
+
             return axiosInstance(originalRequest);
           } catch (refreshError) {
-            // console.log("Refresh token failed:", refreshError);
             await authService.logout();
-
-            return Promise.reject(refreshError);
+            return Promise.reject(refreshError); // Reject without retrying
           }
         }
       }
+
       return Promise.reject(error);
     }
   );

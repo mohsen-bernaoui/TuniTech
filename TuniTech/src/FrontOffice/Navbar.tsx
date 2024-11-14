@@ -88,10 +88,12 @@ export default function NavbarComponent() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
-    userService.getLogedInUser().then((data) => {
-      console.log("🚀 ~ userService.getLogedInUser ~ data:", data);
-      setUsername(data.firstName);
-    });
+    let token = localStorage.getItem("token");
+    if (token) {
+      userService.getLogedInUser().then((data) => {
+        setUsername(data.firstName);
+      });
+    }
   }, []);
   useEffect(() => {
     const interval = setInterval(() => {
@@ -238,7 +240,7 @@ export default function NavbarComponent() {
                   <DropdownMenuTrigger asChild>
                     <Button>
                       <User className="w-5 h-5 mr-2" />
-                      {Username} 
+                      {Username}
                       <ChevronUp className="ml-auto" />
                     </Button>
                   </DropdownMenuTrigger>
