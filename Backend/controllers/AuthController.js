@@ -44,6 +44,7 @@ const register = async (req, res) => {
       secure: process.env.NODE_ENV === "production",
       sameSite: "Strict",
     });
+    console.log("User created and logged in");
     res.status(201).json({ token, message: "User created" });
   } catch (error) {
     console.error(error);

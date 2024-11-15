@@ -17,6 +17,8 @@ import { jwtDecode } from "jwt-decode";
 const isAdmin = () => {
   const token = localStorage.getItem("token");
   if (!token) return false;
+  console.log("🚀 ~ isAdmin ~ token:", token);
+
   const decodedToken = jwtDecode(token);
   return decodedToken?.role === "Admin";
 };

@@ -22,7 +22,6 @@ const authService = {
         email,
         password,
       });
-      console.log("🚀 ~ login: ~ response:", response)
       
       const { token } = response.data;
       localStorage.setItem("token", token);
@@ -44,7 +43,9 @@ const authService = {
   register: async (userData) => {
     try {
       const response = await axiosInstance.post("/Auth/register", userData);
-      console.log("🚀 ~ register: ~ response:", response)
+      const { token } = response.data;
+      localStorage.setItem("token", token);
+      window.location.href = "/home";
       return response.data.message;
     } catch (error) {
       throw new Error(
@@ -58,7 +59,6 @@ const authService = {
         withCredentials: true,
       });
       const { token } = response.data;
-      console.log("🚀 ~ refreshToken: ~ token:", token)
       if (!token) {
         await authService.logout();
       }
@@ -73,7 +73,6 @@ const authService = {
     return new Promise((resolve, reject) => {
       try {
         const decoded = jwtDecode(token);
-        console.log("🚀 ~ returnnewPromise ~ decoded:", decoded)
         const currentTime = Math.floor(Date.now() / 1000);
 
         // Check if the token is expired
