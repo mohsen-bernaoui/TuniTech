@@ -3,36 +3,39 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
+import userService from "@/services/User/UserService";
 
-import { LinkIcon } from "lucide-react";
-const candidateData = {
-  userId: {
-    _id: "12345",
-    email: "john.doe@example.com",
-    firstName: "John",
-    lastName: "Doe",
-    dob: "1990-01-01",
-    gender: "Male",
-    phone: "+1234567890",
-    address: "123 Main St, Anytown, USA",
-  },
-  status: "in review",
-  socialLinks: {
-    linkedIn: "https://www.linkedin.com/in/johndoe",
-    github: "https://github.com/johndoe",
-    personalWebsite: "https://www.johndoe.com",
-  },
-};
-function UserProfile() {
-  const [candidate, setCandidate] = useState(candidateData);
+function UserProfile({ userId }) {
+  const [userData, setUserData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const data = await userService.getUser(userId);
+        setUserData(data.user);
+        setLoading(false);
+      } catch (error) {
+        console.error('Error fetching user data:', error);
+        setLoading(false);
+      }
+    };
+
+    if (userId) {
+      fetchUserData();
+    }
+  }, [userId]);
+
+  if (loading) return <div>Loading...</div>;
+  if (!userData) return <div>No user data found</div>;
+
+  const initials = `${userData.firstName?.[0] || ''}${userData.lastName?.[0] || ''}`;
+
   return (
     <Card className="mb-6">
       <CardHeader>
@@ -40,20 +43,17 @@ function UserProfile() {
           <Avatar className="h-20 w-20">
             <AvatarImage
               src="/placeholder-avatar.jpg"
-              alt={`${candidate.userId.firstName} ${candidate.userId.lastName}`}
+              alt={`${userData.firstName} ${userData.lastName}`}
             />
-            <AvatarFallback>
-              {candidate.userId.firstName[0]}
-              {candidate.userId.lastName[0]}
-            </AvatarFallback>
+            <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
           <div>
             <CardTitle>
-              {candidate.userId.firstName} {candidate.userId.lastName}
+              {userData.firstName} {userData.lastName}
             </CardTitle>
-            <CardDescription>{candidate.userId.email}</CardDescription>
+            <CardDescription>{userData.email}</CardDescription>
             <Badge variant="outline" className="mt-2">
-              {candidate.status}
+              {userData.role}
             </Badge>
           </div>
         </div>
@@ -62,42 +62,33 @@ function UserProfile() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <p>
-              <strong>Phone:</strong> {candidate.userId.phone}
+              <strong>Phone:</strong> {userData.phone || 'Not provided'}
             </p>
             <p>
-              <strong>Address:</strong> {candidate.userId.address}
+              <strong>Address:</strong> {userData.address || 'Not provided'}
             </p>
           </div>
           <div>
             <p>
               <strong>Date of Birth:</strong>{" "}
-              {new Date(candidate.userId.dob).toLocaleDateString()}
+              {new Date(userData.dob).toLocaleDateString()}
             </p>
             <p>
-              <strong>Gender:</strong> {candidate.userId.gender}
+              <strong>Gender:</strong> {userData.gender}
+            </p>
+            <p>
+              <strong>Status:</strong>{" "}
+              <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                userData.archived ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'
+              }`}>
+                {userData.archived ? 'Inactive' : 'Active'}
+              </span>
             </p>
           </div>
         </div>
-        <Separator className="my-4" />
-        <div className="flex space-x-4">
-          {Object.entries(candidate.socialLinks).map(([key, value]) => (
-            <a
-              key={key}
-              href={value}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center text-blue-500 hover:text-blue-700"
-            >
-              <LinkIcon className="w-4 h-4 mr-1" />
-              {key.charAt(0).toUpperCase() + key.slice(1)}
-            </a>
-          ))}
-        </div>
       </CardContent>
-      <CardFooter>
-        <Button>Edit Profile</Button>
-      </CardFooter>
     </Card>
   );
 }
+
 export default UserProfile;

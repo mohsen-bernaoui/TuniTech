@@ -22,7 +22,7 @@ const authService = {
         email,
         password,
       });
-      
+
       const { token } = response.data;
       localStorage.setItem("token", token);
       window.location.href = "/home";

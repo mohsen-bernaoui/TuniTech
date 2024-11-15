@@ -1,5 +1,5 @@
 import { RouterProvider } from "react-router-dom";
-import router from './FrontOffice/Routes';
+import router from "./FrontOffice/Routes";
 
 const App = () => {
   const isAuthenticated = !!localStorage.getItem("token");

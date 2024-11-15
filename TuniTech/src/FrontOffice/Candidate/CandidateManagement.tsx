@@ -107,11 +107,6 @@ export default function CandidateManagement() {
           <CardTitle className="text-2xl font-bold">
             Candidate Management
           </CardTitle>
-          <Link to="/candidates/new">
-            <Button>
-              <Plus className="mr-2 h-4 w-4" /> Create New Candidate
-            </Button>
-          </Link>
         </CardHeader>
         {isLoading ? (
           jobSkeleton() // Show the skeleton loader
@@ -147,6 +142,8 @@ export default function CandidateManagement() {
                   <TableRow>
                     <TableHead className="w-[200px]">Name</TableHead>
                     <TableHead className="w-[200px]">Email</TableHead>
+                    <TableHead className="w-[200px]">Phone</TableHead>
+                    <TableHead className="w-[200px]">Address</TableHead>
                     <TableHead className="w-[150px]">Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
@@ -162,6 +159,14 @@ export default function CandidateManagement() {
                       <TableCell>
                         {" "}
                         {candidate?.userId?.email || "N/A"}
+                      </TableCell>
+                      <TableCell>
+                        {" "}
+                        {candidate?.userId?.phone || "N/A"}
+                      </TableCell>
+                      <TableCell>
+                        {" "}
+                        {candidate?.userId?.address || "N/A"}
                       </TableCell>
                       <TableCell>
                         <Badge

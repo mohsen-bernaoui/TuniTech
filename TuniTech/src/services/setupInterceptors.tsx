@@ -1,6 +1,6 @@
 import authService from "./Auth/authServices";
 
-const setupInterceptors = (axiosInstance, exceptionRoutes) => {
+export default function setupInterceptors(axiosInstance, exceptionRoutes) {
   let token = localStorage.getItem("token");
 
   // Request Interceptor
@@ -67,6 +67,4 @@ const setupInterceptors = (axiosInstance, exceptionRoutes) => {
       return Promise.reject(error);
     }
   );
-};
-
-export default setupInterceptors;
+}

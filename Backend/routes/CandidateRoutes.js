@@ -15,12 +15,21 @@ router.get("/:id", candidateController.getCandidate);
 // PUT - Update a candidate by ID
 router.put("/:id", authenticate, isAdmin, candidateController.updateCandidate);
 
-// DELETE - Archive a candidate by ID
-router.delete(
-  "/:id",
+// PUT - Archive a candidate by ID
+router.put(
+  "archive/:id",
   authenticate,
   isAdmin,
   candidateController.archiveCandidate
+);
+
+// PUT - UnArchive a candidate by ID
+
+router.put(
+  "unarchive/:id",
+  authenticate,
+  isAdmin,
+  candidateController.unarchiveCandidate
 );
 
 module.exports = router;
