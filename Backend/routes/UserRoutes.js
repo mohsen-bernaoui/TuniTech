@@ -33,12 +33,12 @@ router.get("/role", authenticate, async (req, res) => {
 });
 
 // Add this new route for getting all users
-router.get("/all", userController.getUsers);
+router.get("/all",authenticate, userController.getUsers);
 
-router.get("/:id",  userController.getUser);
-router.put("/:id",  userController.updateUser);
-router.patch("/:id/archive", userController.archiveUser);
-router.patch("/:id/unarchive", userController.unarchiveUser);
+router.get("/:id", authenticate, userController.getUser);
+router.put("/:id",authenticate,  userController.updateUser);
+router.patch("/:id/archive",authenticate, userController.archiveUser);
+router.patch("/:id/unarchive",authenticate, userController.unarchiveUser);
 
 
 module.exports = router;

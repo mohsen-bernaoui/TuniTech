@@ -1,6 +1,8 @@
-const token = localStorage.getItem("token");
+import authService from "./Auth/authServices";
 
-const setupInterceptors = (axiosInstance, exceptionRoutes) => {
+export default function setupInterceptors(axiosInstance, exceptionRoutes) {
+  let token = localStorage.getItem("token");
+
   // Request Interceptor
   axiosInstance.interceptors.request.use(
     function (config) {
@@ -16,33 +18,53 @@ const setupInterceptors = (axiosInstance, exceptionRoutes) => {
 
   // Response Interceptor
   axiosInstance.interceptors.response.use(
-    (response) => {
-      return response;
-    },
+    (response) => response,
     async function (error) {
       const originalRequest = error.config;
-      if (!exceptionRoutes.includes(originalRequest.url) && error.response) {
-        if (error.response.status === 401 && !originalRequest._retry) {
+
+      // Immediately log out if "jwt must be provided" error is encountered
+      if (
+        !exceptionRoutes.includes(originalRequest.url) &&
+        error.response &&
+        error.response.data.message === "jwt must be provided"
+      ) {
+        await authService.logout();
+        return Promise.reject(error); // Reject without retrying
+      }
+
+      // Handle other JWT or authorization-related errors
+      if (
+        !exceptionRoutes.includes(originalRequest.url) &&
+        error.response &&
+        (error.response.status === 401 ||
+          error.response.data.message.includes("Invalid token") ||
+          error.response.data.message.includes("Token expired") ||
+          error.response.data.message.includes("Access denied"))
+      ) {
+        if (!originalRequest._retry) {
           originalRequest._retry = true;
+
           try {
-            const response = await axiosInstance.get("/Auth/refreshToken");
-            const { token: newToken } = response.data;
+            const newToken = await authService.refreshToken();
             if (!newToken) {
-              window.location.href = "/login";
-              return Promise.reject(error);
+              await authService.logout();
+              return Promise.reject(error); // Reject without retrying
             }
+
+            // Update token and retry the request with the new token
             localStorage.setItem("token", newToken);
+            token = newToken;
             originalRequest.headers["authorization"] = newToken;
+
             return axiosInstance(originalRequest);
           } catch (refreshError) {
-            window.location.href = "/login";
-            return Promise.reject(refreshError);
+            await authService.logout();
+            return Promise.reject(refreshError); // Reject without retrying
           }
         }
       }
+
       return Promise.reject(error);
     }
   );
-};
-
-export default setupInterceptors;
+}

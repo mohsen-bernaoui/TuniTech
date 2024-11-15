@@ -34,7 +34,7 @@ const register = async (req, res) => {
       gender,
       phone,
       address,
-      role : "User",
+      role: "User",
     });
 
     await newUser.save();
