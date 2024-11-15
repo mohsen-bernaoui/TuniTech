@@ -42,6 +42,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Link } from "react-router-dom";
+import CandidateInformation from "@/FrontOffice/Candidate/CandidateInformation";;
 import UserProfile from "@/FrontOffice/Profile/UserProfile";
 
 export default function CandidateDashboard() {
@@ -348,13 +349,6 @@ export default function CandidateDashboard() {
                           {" "}
                           <div className="flex justify-end space-x-2">
                             {" "}
-                            <Link to={`/candidates/${candidate?._id}`}>
-                              {" "}
-                              <Button variant="outline" size="icon">
-                                {" "}
-                                <Eye className="h-4 w-4" />{" "}
-                              </Button>{" "}
-                            </Link>
                             <Dialog>
                               <DialogTrigger asChild>
                                 <Button
@@ -374,9 +368,11 @@ export default function CandidateDashboard() {
                                 <DialogHeader>
                                   <DialogTitle>Candidate Details</DialogTitle>
                                 </DialogHeader>
-                                <div className=" w-full">
-                                  <UserProfile />
-                                </div>
+                                <DialogContent >
+                                  <div className="container w-full">
+                                    <CandidateInformation />
+                                  </div>
+                                </DialogContent>
                               </DialogContent>
                             </Dialog>
                             <Link to={`/candidates/${candidate?._id}/edit`}>
