@@ -50,13 +50,11 @@ const candidateSchema = new mongoose.Schema(
         date: { type: Date, default: Date.now },
       },
     ],
-    archived: [
-      {
-        type: Boolean,
-        default: false,
-        date: { type: Date, default: Date.now },
-      },
-    ],
+    archived: {
+      type: Boolean,
+      default: false,
+      date: { type: Date, default: Date.now },
+    },
   },
   { timestamps: true }
 );

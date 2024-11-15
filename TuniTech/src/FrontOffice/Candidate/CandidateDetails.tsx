@@ -16,52 +16,24 @@ import {
   GithubIcon,
   GlobeIcon,
 } from "lucide-react";
-
-const fetchCandidate = async (id: string) => {
-  // Simulated API response
-  return {
-    id: "1",
-    name: "John Doe",
-    email: "john@example.com",
-    status: "new",
-    education: [
-      {
-        institution: "University of Example",
-        degree: "Bachelor of Science",
-        fieldOfStudy: "Computer Science",
-        startDate: "2016-09-01",
-        endDate: "2020-06-30",
-        graduated: true,
-      },
-    ],
-    workExperience: [
-      {
-        company: "Tech Corp",
-        position: "Software Developer",
-        startDate: "2020-07-01",
-        endDate: null,
-        responsibilities: "Developing web applications using React and Node.js",
-      },
-    ],
-    socialLinks: {
-      linkedIn: "https://linkedin.com/in/johndoe",
-      github: "https://github.com/johndoe",
-      personalWebsite: "https://johndoe.com",
-    },
-  };
-};
+import candidateServices from "@/services/Candidates/candidateServices";
 
 export default function CandidateProfile() {
   const [candidate, setCandidate] = useState<any>(null);
   const { id } = useParams<{ id: string }>();
 
   useEffect(() => {
-    const loadCandidate = async () => {
-      const data = await fetchCandidate(id || "");
-      setCandidate(data);
+    const loadCandidates = async () => {
+      try {
+        const data = await candidateServices.getCandidate(id);
+        setCandidate(data[0]);
+        console.log(data[0]);
+      } catch (error) {
+        console.error("Failed to fetch candidate", error);
+      }
     };
-    loadCandidate();
-  }, [id]);
+    loadCandidates();
+  }, []);
 
   if (!candidate)
     return (
@@ -71,17 +43,17 @@ export default function CandidateProfile() {
     );
 
   return (
-    <div >
+    <div>
       <Card className="w-full max-w-4xl mx-auto my-4">
         <CardHeader className="flex flex-row items-center justify-between">
           <div className="flex items-center space-x-4">
             <Avatar className="w-16 h-16">
               <AvatarImage
-                src={`https://api.dicebear.com/6.x/initials/svg?seed=${candidate.name}`}
-                alt={candidate.name}
+                src={`https://api.dicebear.com/6.x/initials/svg?seed=${candidate?.userId.firstName}`}
+                alt={candidate?.userId.firstName}
               />
               <AvatarFallback>
-                {candidate.name
+                {candidate?.userId.firstName
                   .split(" ")
                   .map((n: string) => n[0])
                   .join("")}
@@ -89,14 +61,15 @@ export default function CandidateProfile() {
             </Avatar>
             <div>
               <CardTitle className="text-2xl font-bold">
-                {candidate.name}
+                {candidate?.userId.firstName}
               </CardTitle>
-              <p className="text-sm text-muted-foreground">{candidate.email}</p>
+              <p className="text-sm text-muted-foreground">
+                {candidate?.userId.email}
+              </p>
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            <Badge variant="secondary">{candidate.status}</Badge>
-            <Button variant="outline">Edit Profile</Button>
+            <Badge variant="secondary">{candidate?.status}</Badge>
           </div>
         </CardHeader>
         <CardContent>
@@ -109,7 +82,7 @@ export default function CandidateProfile() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                {candidate.education.map((edu: any, index: number) => (
+                {candidate?.education.map((edu: any, index: number) => (
                   <div key={index} className="mb-4">
                     <h4 className="font-medium">
                       {edu.degree} in {edu.fieldOfStudy}
@@ -137,7 +110,7 @@ export default function CandidateProfile() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                {candidate.workExperience.map((exp: any, index: number) => (
+                {candidate?.workExperience.map((exp: any, index: number) => (
                   <div key={index} className="mb-4">
                     <h4 className="font-medium">{exp.position}</h4>
                     <p className="text-sm text-muted-foreground flex items-center">
@@ -165,35 +138,37 @@ export default function CandidateProfile() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex flex-wrap gap-4">
-                <a
-                  href={candidate.socialLinks.linkedIn}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center text-sm text-blue-600 hover:underline"
-                >
-                  <LinkedinIcon className="mr-1 h-4 w-4" />
-                  LinkedIn Profile
-                </a>
-                <a
-                  href={candidate.socialLinks.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center text-sm text-gray-600 hover:underline"
-                >
-                  <GithubIcon className="mr-1 h-4 w-4" />
-                  GitHub Profile
-                </a>
-                <a
-                  href={candidate.socialLinks.personalWebsite}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center text-sm text-green-600 hover:underline"
-                >
-                  <GlobeIcon className="mr-1 h-4 w-4" />
-                  Personal Website
-                </a>
-              </div>
+              {candidate?.socialLinks && (
+                <div className="flex flex-wrap gap-4">
+                  <a
+                    href={candidate?.socialLinks?.linkedIn}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center text-sm text-blue-600 hover:underline"
+                  >
+                    <LinkedinIcon className="mr-1 h-4 w-4" />
+                    LinkedIn Profile
+                  </a>
+                  <a
+                    href={candidate?.socialLinks?.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center text-sm text-gray-600 hover:underline"
+                  >
+                    <GithubIcon className="mr-1 h-4 w-4" />
+                    GitHub Profile
+                  </a>
+                  <a
+                    href={candidate?.socialLinks?.personalWebsite}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center text-sm text-green-600 hover:underline"
+                  >
+                    <GlobeIcon className="mr-1 h-4 w-4" />
+                    Personal Website
+                  </a>
+                </div>
+              )}
             </CardContent>
           </Card>
         </CardContent>
