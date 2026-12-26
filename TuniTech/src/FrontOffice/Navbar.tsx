@@ -88,10 +88,10 @@ export default function NavbarComponent() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
-    userService.getLogedInUser().then((data) => {
-      console.log("🚀 ~ userService.getLogedInUser ~ data:", data);
-      setUsername(data.firstName);
-    });
+    userService
+      .getLogedInUser()
+      .then((data) => setUsername(data.firstName))
+      .catch(() => {}); // not signed in
   }, []);
   useEffect(() => {
     const interval = setInterval(() => {
@@ -132,7 +132,7 @@ export default function NavbarComponent() {
             <div className="flex">
               <div className="flex-shrink-0 flex items-center">
                 <Link to="/" className="text-2xl font-bold text-primary">
-                  Logo
+                  TuniTech
                 </Link>
               </div>
 

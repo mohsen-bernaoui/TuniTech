@@ -51,7 +51,7 @@ export default function HomePage() {
             Find Your Dream Job
           </h1>
           <p className="text-xl mb-8">
-            Browse thousands of opportunities from top companies and take the
+            Browse open positions and take the
             next step in your career
           </p>
           <Button size="lg" className="text-lg px-8 py-6">
@@ -161,7 +161,7 @@ export default function HomePage() {
               {
                 title: "Wide Range of Opportunities",
                 description:
-                  "Browse thousands of job listings from top companies.",
+                  "Browse open job listings.",
               },
               {
                 title: "Easy Application Process",

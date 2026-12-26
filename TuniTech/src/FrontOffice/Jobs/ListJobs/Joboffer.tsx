@@ -305,7 +305,7 @@ const handleApply = async (id) => {
                 <p className="text-sm text-gray-600 mb-2">
                   Posted on: {new Date(job.postedOn).toLocaleDateString()} - 
                   Expires on:{" "}
-                  {new Date(job.expirationDate).toLocaleDateString()}
+                  {job.expirationDate ? new Date(job.expirationDate).toLocaleDateString() : "not set"}
                 </p>
                 <p className="text-sm mb-2">
                   {job.description.substring(0, 100)}...

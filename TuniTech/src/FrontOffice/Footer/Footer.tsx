@@ -48,7 +48,7 @@ export default function Footer() {
             <Card className="bg-transparent border-none shadow-none">
               <CardHeader className="px-0">
                 <CardTitle className="text-3xl md:text-4xl font-bold">
-                  ESM L SITE
+                  TuniTech
                 </CardTitle>
               </CardHeader>
               <CardContent className="px-0 space-y-4">
@@ -132,7 +132,7 @@ export default function Footer() {
         <Separator className="my-8" />
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
           <div className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Freelancers™. All rights reserved.
+            © {new Date().getFullYear()} TuniTech. All rights reserved.
           </div>
         </div>
       </div>

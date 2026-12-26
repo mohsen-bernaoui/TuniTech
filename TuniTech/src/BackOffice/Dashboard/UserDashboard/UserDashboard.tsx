@@ -163,7 +163,7 @@ export default function UserDashboard() {
             {loading ? (
               <div className="h-8 w-20 bg-gray-200 rounded animate-pulse" />
             ) : (
-              users.filter((u) => u.status === "Active").length
+              users.filter((u) => !u.archived).length
             )}
           </div>
         </CardContent>
@@ -256,7 +256,7 @@ export default function UserDashboard() {
               </ResponsiveContainer>
               <p className="mt-4 text-center">
                 <span className={getPercentageColor(nonApplyingPercentage)}>
-                  {nonApplyingPercentage.toFixed(2)}%
+                  {Number.isFinite(nonApplyingPercentage) ? nonApplyingPercentage.toFixed(0) : 0}%
                 </span>{" "}
                 of users are not applying to any job offers.
               </p>
@@ -430,15 +430,15 @@ export default function UserDashboard() {
         <Dialog open={isArchiveDialogOpen} onOpenChange={setIsArchiveDialogOpen}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{userToArchive?.isArchived ? 'Unarchive' : 'Archive'} User</DialogTitle>
+              <DialogTitle>{userToArchive?.archived ? 'Unarchive' : 'Archive'} User</DialogTitle>
               <DialogDescription>
-                Are you sure you want to {userToArchive?.isArchived ? 'unarchive' : 'archive'} {userToArchive?.firstName} {userToArchive?.lastName}?
-                {!userToArchive?.isArchived && " This will also set their status to Inactive."}
+                Are you sure you want to {userToArchive?.archived ? 'unarchive' : 'archive'} {userToArchive?.firstName} {userToArchive?.lastName}?
+                {!userToArchive?.archived && " This will also set their status to Inactive."}
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <Button variant="outline" onClick={() => setIsArchiveDialogOpen(false)}>Cancel</Button>
-              <Button onClick={confirmArchiveToggle}>{userToArchive?.isArchived ? 'Unarchive' : 'Archive'}</Button>
+              <Button onClick={confirmArchiveToggle}>{userToArchive?.archived ? 'Unarchive' : 'Archive'}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

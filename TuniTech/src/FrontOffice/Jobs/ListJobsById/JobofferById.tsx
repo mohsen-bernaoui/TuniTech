@@ -145,7 +145,7 @@ export default function JobDetails() {
               <InfoItem
                 icon={<CalendarIcon className="w-5 h-5" />}
                 label="Expires on"
-                value={new Date(job.expirationDate).toLocaleDateString()}
+                value={job.expirationDate ? new Date(job.expirationDate).toLocaleDateString() : "Not set"}
               />
             </div>
           </div>
