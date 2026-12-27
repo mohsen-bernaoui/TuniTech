@@ -3,12 +3,15 @@
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { motion, AnimatePresence } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { session } from "@/services/session";
 import {
   User,
   Briefcase,
   Home,
-  FileText,
+  ClipboardList,
+  Calendar,
+  Bell,
   Settings,
   ChevronUp,
   LogOut,
@@ -25,7 +28,6 @@ import {
 } from "@/components/ui/navigation-menu";
 import LoginComponent from "./Auth/login";
 import RegisterComponent from "./Auth/register";
-import { jwtDecode } from "jwt-decode";
 import { Separator } from "@radix-ui/react-separator";
 import userService from "@/services/User/UserService";
 import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
@@ -46,22 +48,10 @@ const RegisterForm = () => <RegisterComponent />;
 // Define navigation items
 const menuItems = [
   { name: "Home", icon: Home, href: "/home", description: "Go to homepage" },
-  {
-    name: "Jobs",
-    icon: Briefcase,
-    href: "/jobs",
-    description: "Manage job applications",
-    subItems: [{ name: "My Applications", href: "/jobs/applications" }],
-  },
-  {
-    name: "Resources",
-    icon: FileText,
-    description: "Career development resources",
-    subItems: [
-      { name: "Articles", href: "/resources/articles" },
-      { name: "Tutorials", href: "/resources/tutorials" },
-    ],
-  },
+  { name: "Jobs", icon: Briefcase, href: "/jobs", description: "Browse job offers" },
+  { name: "Applications", icon: ClipboardList, href: "/applications", description: "Follow applications", protected: true },
+  { name: "Interviews", icon: Calendar, href: "/interviews", description: "Scheduled interviews", protected: true },
+  { name: "Notifications", icon: Bell, href: "/notifications", description: "News for you", protected: true },
   {
     name: "Settings",
     icon: Settings,
@@ -84,15 +74,15 @@ export default function NavbarComponent() {
   const [activeForm, setActiveForm] = useState("signin");
   const [alternatingText, setAlternatingText] = useState("Sign In");
 
-  // Check login status and role
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
+  // Read on every page change, so the menu follows sign in and sign out without a reload.
+  useLocation();
+  const { signedIn: isLoggedIn, admin: isAdmin } = session();
   useEffect(() => {
     userService
       .getLogedInUser()
       .then((data) => setUsername(data.firstName))
       .catch(() => {}); // not signed in
-  }, []);
+  }, [isLoggedIn]);
   useEffect(() => {
     const interval = setInterval(() => {
       setAlternatingText((prev) =>
@@ -103,15 +93,6 @@ export default function NavbarComponent() {
     return () => clearInterval(interval);
   }, []);
 
-  // Check if user is logged in and if they're an admin
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      setIsLoggedIn(true);
-      const decodedToken = jwtDecode(token);
-      setIsAdmin(decodedToken?.role === "Admin");
-    }
-  }, []);
   const handleLogout = () => {
     authService.logout();
   };

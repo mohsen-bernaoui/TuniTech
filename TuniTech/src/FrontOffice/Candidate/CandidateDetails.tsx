@@ -26,8 +26,7 @@ export default function CandidateProfile() {
     const loadCandidates = async () => {
       try {
         const data = await candidateServices.getCandidate(id);
-        setCandidate(data[0]);
-        console.log(data[0]);
+        setCandidate(data);
       } catch (error) {
         console.error("Failed to fetch candidate", error);
       }
@@ -61,7 +60,7 @@ export default function CandidateProfile() {
             </Avatar>
             <div>
               <CardTitle className="text-2xl font-bold">
-                {candidate?.userId.firstName}
+                {candidate?.userId.firstName} {candidate?.userId.lastName}
               </CardTitle>
               <p className="text-sm text-muted-foreground">
                 {candidate?.userId.email}
@@ -130,47 +129,39 @@ export default function CandidateProfile() {
               </CardContent>
             </Card>
           </div>
-          <Separator className="my-6" />
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg font-semibold">
-                Social Links
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {candidate?.socialLinks && (
-                <div className="flex flex-wrap gap-4">
-                  <a
-                    href={candidate?.socialLinks?.linkedIn}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center text-sm text-blue-600 hover:underline"
-                  >
+          {candidate.skills?.length > 0 && (
+            <div className="mt-6 flex flex-wrap gap-2" aria-label="Skills">
+              {candidate.skills.map((skill: string) => <Badge key={skill} variant="secondary">{skill}</Badge>)}
+            </div>
+          )}
+          {Object.values(candidate.socialLinks ?? {}).some(Boolean) && (
+            <>
+              <Separator className="my-6" />
+              <div className="flex flex-wrap gap-4">
+                {candidate.socialLinks.linkedIn && (
+                  <a href={candidate.socialLinks.linkedIn} target="_blank" rel="noopener noreferrer"
+                    className="flex items-center text-sm text-blue-600 hover:underline">
                     <LinkedinIcon className="mr-1 h-4 w-4" />
-                    LinkedIn Profile
+                    LinkedIn
                   </a>
-                  <a
-                    href={candidate?.socialLinks?.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center text-sm text-gray-600 hover:underline"
-                  >
+                )}
+                {candidate.socialLinks.github && (
+                  <a href={candidate.socialLinks.github} target="_blank" rel="noopener noreferrer"
+                    className="flex items-center text-sm text-blue-600 hover:underline">
                     <GithubIcon className="mr-1 h-4 w-4" />
-                    GitHub Profile
+                    GitHub
                   </a>
-                  <a
-                    href={candidate?.socialLinks?.personalWebsite}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center text-sm text-green-600 hover:underline"
-                  >
+                )}
+                {candidate.socialLinks.personalWebsite && (
+                  <a href={candidate.socialLinks.personalWebsite} target="_blank" rel="noopener noreferrer"
+                    className="flex items-center text-sm text-blue-600 hover:underline">
                     <GlobeIcon className="mr-1 h-4 w-4" />
-                    Personal Website
+                    Website
                   </a>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                )}
+              </div>
+            </>
+          )}
         </CardContent>
       </Card>
     </div>

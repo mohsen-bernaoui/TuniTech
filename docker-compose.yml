@@ -1,0 +1,47 @@
+# Local demo: the passwords and the secret here are for your own machine only.
+services:
+  mongo:
+    image: mongo:7
+    volumes: ["data:/data/db"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      retries: 30
+
+  api:
+    build: ./Backend
+    environment:
+      MONGO_URI: mongodb://mongo:27017/tunitech
+      JWT_SECRET: ${JWT_SECRET:-local-demo-secret-not-for-production}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Demo-pass-2026}
+      CLIENT_ORIGIN: http://localhost:4610
+    ports: ["127.0.0.1:3010:3000"]
+    depends_on:
+      mongo: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/Jobs').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      retries: 30
+
+  web:
+    build: ./TuniTech
+    ports: ["127.0.0.1:4610:80"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  # docker compose run --rm demo : sample jobs, candidates, applications and an interview.
+  demo:
+    image: node:24-alpine
+    profiles: [demo]
+    volumes: ["./demo:/demo:ro"]
+    command: ["node", "/demo/seed.mjs"]
+    environment:
+      API_URL: http://api:3000
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Demo-pass-2026}
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  data:

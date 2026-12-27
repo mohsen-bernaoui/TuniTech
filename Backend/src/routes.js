@@ -4,6 +4,7 @@ const { isValidObjectId } = require("mongoose");
 const User = require("./models/User");
 const Job = require("./models/Job");
 const Candidate = require("./models/Candidate");
+const hiring = require("./hiring");
 const { fail, startSession, userFrom, signedIn, adminOnly, sign } = require("./auth");
 
 /** Copies only the named fields, so a request body can never set anything else. */
@@ -11,7 +12,7 @@ const pick = (body, fields) =>
   Object.fromEntries(fields.filter((f) => body?.[f] !== undefined).map((f) => [f, body[f]]));
 
 const PERSON = ["firstName", "lastName", "dob", "gender", "phone", "address"];
-const PROFILE = ["education", "workExperience", "socialLinks"];
+const PROFILE = ["education", "workExperience", "skills", "socialLinks"];
 const JOB = ["title", "description", "requirements", "salary", "priority", "location", "type", "expirationDate", "status"];
 
 const id = (value) => (isValidObjectId(value) ? value : fail(400, "Invalid id"));
@@ -61,6 +62,16 @@ auth.get("/logout", (req, res) => {
 const jobs = express.Router();
 
 jobs.get("/", async (req, res) => res.json(await Job.find({ archived: false })));
+// Before "/:id".
+jobs.get("/saved", signedIn, async (req, res) => {
+  res.json(await Job.find({ _id: { $in: req.user.savedJobs }, archived: false }));
+});
+const bookmark = (operator) => async (req, res) => {
+  const job = found(await Job.findById(id(req.params.id)), "Job");
+  await User.updateOne({ _id: req.user._id }, { [operator]: { savedJobs: job._id } });
+  res.json({ message: "Saved jobs updated" });
+};
+jobs.route("/:id/save").put(signedIn, bookmark("$addToSet")).delete(signedIn, bookmark("$pull"));
 
 // Before "/:id", or "archived" would be read as an id.
 jobs.get("/archived", adminOnly, async (req, res) => res.json(await Job.find({ archived: true })));
@@ -117,6 +128,16 @@ candidates.get("/", adminOnly, async (req, res) => {
   res.json(await Candidate.find({ archived: false }).populate("userId", WHO));
 });
 
+// Before "/:id". Anyone signed in has a profile to fill in; it is stored on the first save.
+candidates.get("/me", signedIn, async (req, res) => {
+  res.json((await myCandidacy(req)) ?? new Candidate({ userId: req.user._id }));
+});
+candidates.put("/me", signedIn, async (req, res) => {
+  const candidate = (await myCandidacy(req)) ?? new Candidate({ userId: req.user._id });
+  candidate.set(pick(req.body, PROFILE));
+  res.json(await candidate.save());
+});
+
 candidates.get("/:id", signedIn, async (req, res) => {
   const candidate = found(await Candidate.findById(id(req.params.id)).populate("userId", WHO), "Candidate");
   if (req.user.role !== "Admin" && !candidate.userId?._id.equals(req.user._id)) fail(403, "Unauthorized");
@@ -151,7 +172,7 @@ users.get("/LoggedIn", async (req, res) => {
 });
 users.get("/role", signedIn, (req, res) => res.json({ user: publicUser(req.user) }));
 users.get("/all", adminOnly, async (req, res) => {
-  res.json({ user: await User.find({ role: { $ne: "Admin" } }).select("-password") });
+  res.json({ user: await User.find().select("-password") });
 });
 users.get("/:id", signedIn, async (req, res) => {
   selfOrAdmin(req);
@@ -181,4 +202,7 @@ router.use("/Auth", auth);
 router.use("/Jobs", jobs);
 router.use("/Candidates", candidates);
 router.use("/Users", users);
+router.use("/Applications", hiring.applications);
+router.use("/Interviews", hiring.interviews);
+router.use("/Notifications", hiring.notifications);
 module.exports = router;

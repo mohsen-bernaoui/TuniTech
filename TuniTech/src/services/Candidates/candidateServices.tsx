@@ -1,6 +1,7 @@
+import { API_URL } from "../config";
 import axios from "axios";
 import setupInterceptors from "../setupInterceptors";
-const BASE_URL = "http://localhost:3000"; // Replace with your backend URL
+const BASE_URL = API_URL;
 
 // Create an Axios instance
 const axiosInstance = axios.create({

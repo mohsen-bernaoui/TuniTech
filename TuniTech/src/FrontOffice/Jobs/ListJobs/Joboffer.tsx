@@ -54,6 +54,8 @@ import { CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
 import LoginComponent from "@/FrontOffice/Auth/login";
 import RegisterComponent from "@/FrontOffice/Auth/register";
+import { SaveButton, useSavedJobs } from "../SaveButton";
+import { session } from "@/services/session";
 
 function JobOffer() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -67,6 +69,8 @@ function JobOffer() {
   const [typeFilter, setTypeFilter] = useState("all");
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
+  const [savedOnly, setSavedOnly] = useState(false);
+  const { saved, toggle } = useSavedJobs();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [activeForm, setActiveForm] = useState("signin");
   const itemsPerPage = 6;
@@ -100,7 +104,8 @@ function JobOffer() {
     const jobDate = new Date(job.postedOn);
     const matchesDateRange =
       (!startDate || jobDate >= startDate) && (!endDate || jobDate <= endDate);
-    return matchesSearch && matchesPriority && matchesType && matchesDateRange;
+    const matchesSaved = !savedOnly || saved.includes(job._id);
+    return matchesSearch && matchesPriority && matchesType && matchesDateRange && matchesSaved;
   });
 
   const numberOfCandidates = (job) => job.candidatesApplied.length;
@@ -266,6 +271,16 @@ const handleApply = async (id) => {
         </div>
       </div>
 
+      {session().signedIn && (
+        <button
+          type="button"
+          aria-pressed={savedOnly}
+          onClick={() => { setSavedOnly(!savedOnly); setCurrentPage(1); }}
+          className={`mb-4 rounded-full border px-4 py-1 text-sm ${savedOnly ? "bg-blue-600 text-white" : ""}`}
+        >
+          Saved jobs ({saved.length})
+        </button>
+      )}
       {isLoading ? (
         jobSkeleton()
       ) : currentJobs.length > 0 ? (
@@ -316,7 +331,7 @@ const handleApply = async (id) => {
               </CardContent>
               <CardFooter className="bg-gray-50 p-4 flex justify-between">
                 <Button onClick={() => handleApply(job._id)}>Apply Now</Button>
-                <Button variant="outline">Save Job</Button>
+                <SaveButton saved={saved.includes(job._id)} onClick={() => toggle(job._id)} />
               </CardFooter>
             </Card>
           ))}

@@ -1,12 +1,12 @@
 import authService from "./Auth/authServices";
 
 export default function setupInterceptors(axiosInstance, exceptionRoutes) {
-  let token = localStorage.getItem("token");
-
   // Request Interceptor
   axiosInstance.interceptors.request.use(
     function (config) {
-      if (!exceptionRoutes.includes(config.url)) {
+      // Read on every request: the token changes on sign in and refresh.
+      const token = localStorage.getItem("token");
+      if (token && !exceptionRoutes.includes(config.url)) {
         config.headers["authorization"] = token;
       }
       return config;
@@ -53,7 +53,6 @@ export default function setupInterceptors(axiosInstance, exceptionRoutes) {
 
             // Update token and retry the request with the new token
             localStorage.setItem("token", newToken);
-            token = newToken;
             originalRequest.headers["authorization"] = newToken;
 
             return axiosInstance(originalRequest);

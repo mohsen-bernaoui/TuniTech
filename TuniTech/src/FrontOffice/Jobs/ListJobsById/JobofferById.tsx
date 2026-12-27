@@ -20,6 +20,7 @@ import {
 
 // Assuming this service exists and works as expected
 import jobService from "@/services/Job/JobServices";
+import { SaveButton, useSavedJobs } from "../SaveButton";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -37,6 +38,7 @@ export default function JobDetails() {
   const [error, setError] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false); // For managing the dialog
   const [dialogMessage, setDialogMessage] = useState(""); // For dynamic dialog message
+  const { saved, toggle } = useSavedJobs();
 
   useEffect(() => {
     const fetchJob = async () => {
@@ -157,9 +159,7 @@ export default function JobDetails() {
             <Button className="w-full sm:w-auto" onClick={handleApply}>
               Apply Now
             </Button>
-            <Button variant="outline" className="w-full sm:w-auto">
-              Save Job
-            </Button>
+            <SaveButton className="w-full sm:w-auto" saved={saved.includes(id!)} onClick={() => toggle(id!)} />
           </div>
         </CardContent>
       </Card>

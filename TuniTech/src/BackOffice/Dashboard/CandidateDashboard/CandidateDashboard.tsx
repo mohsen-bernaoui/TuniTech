@@ -34,15 +34,7 @@ import { Eye, Edit, Archive, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import candidateServices from "@/services/Candidates/candidateServices";
 
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Link } from "react-router-dom";
-import CandidateInformation from "@/FrontOffice/Candidate/CandidateInformation";;
 import UserProfile from "@/FrontOffice/Profile/UserProfile";
 
 export default function CandidateDashboard() {
@@ -54,7 +46,6 @@ export default function CandidateDashboard() {
   const [statusFilter, setStatusFilter] = useState("all");
 
   const [archiveFilter, setArchiveFilter] = useState("all");
-  const [selectedCandidate, setSelectedCandidate] = useState(null);
 
   const loadCandidates = async () => {
     setLoading(true); // Set loading state to true while fetching
@@ -105,10 +96,6 @@ export default function CandidateDashboard() {
     y: c.workExperience.length,
     z: c.status,
   }));
-
-  const handleViewDetails = (candidate) => {
-    setSelectedCandidate(candidate);
-  };
 
   const handleCandidateArchive = async (id) => {
     try {
@@ -349,32 +336,11 @@ export default function CandidateDashboard() {
                           {" "}
                           <div className="flex justify-end space-x-2">
                             {" "}
-                            <Dialog>
-                              <DialogTrigger asChild>
-                                <Button
-                                  variant="outline"
-                                  size="icon"
-                                  onClick={() =>
-                                    handleViewDetails({
-                                      name: "John Doe",
-                                      email: "john@example.com",
-                                    })
-                                  }
-                                >
-                                  <Eye className="h-4 w-4" />
-                                </Button>
-                              </DialogTrigger>
-                              <DialogContent>
-                                <DialogHeader>
-                                  <DialogTitle>Candidate Details</DialogTitle>
-                                </DialogHeader>
-                                <DialogContent >
-                                  <div className="container w-full">
-                                    <CandidateInformation />
-                                  </div>
-                                </DialogContent>
-                              </DialogContent>
-                            </Dialog>
+                            <Button variant="outline" size="icon" asChild>
+                              <Link to={`/candidates/${candidate?._id}`} aria-label={`View ${candidate?.userId?.firstName}`}>
+                                <Eye className="h-4 w-4" />
+                              </Link>
+                            </Button>
                             <Link to={`/candidates/${candidate?._id}/edit`}>
                               {" "}
                               <Button variant="outline" size="icon">

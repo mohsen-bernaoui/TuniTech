@@ -15,6 +15,7 @@ const userSchema = new mongoose.Schema(
     },
     phone: { type: String },
     address: { type: String },
+    savedJobs: [{ type: mongoose.Schema.Types.ObjectId, ref: "Job" }],
     archived: { type: Boolean, default: false }, // Archive flag
     createdAt: { type: Date, default: Date.now },
     updatedAt: { type: Date, default: Date.now },

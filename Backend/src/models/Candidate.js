@@ -37,6 +37,8 @@ const candidateSchema = new mongoose.Schema(
       },
     ],
 
+    skills: [{ type: String, trim: true, maxlength: 40 }],
+
     // Social links and portfolio
     socialLinks: {
       linkedIn: { type: String },

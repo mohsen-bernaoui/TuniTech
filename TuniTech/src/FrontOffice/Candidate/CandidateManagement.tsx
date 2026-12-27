@@ -177,19 +177,20 @@ export default function CandidateManagement() {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end space-x-2">
-                          <Link to={`/candidates/${candidate?._id}`}>
-                            <Button variant="outline" size="icon">
+                          <Button variant="outline" size="icon" asChild>
+                            <Link to={`/candidates/${candidate?._id}`} aria-label={`View ${candidate?.userId?.firstName}`}>
                               <Eye className="h-4 w-4" />
-                            </Button>
-                          </Link>
-                          <Link to={`/candidates/${candidate?._id}/edit`}>
-                            <Button variant="outline" size="icon">
+                            </Link>
+                          </Button>
+                          <Button variant="outline" size="icon" asChild>
+                            <Link to={`/candidates/${candidate?._id}/edit`} aria-label={`Edit ${candidate?.userId?.firstName}`}>
                               <Edit className="h-4 w-4" />
-                            </Button>
-                          </Link>
+                            </Link>
+                          </Button>
                           <Button
                             variant="outline"
                             size="icon"
+                            aria-label={`Archive or restore ${candidate?.userId?.firstName}`}
                             onClick={() =>
                               console.log("Archive", candidate?._id)
                             }

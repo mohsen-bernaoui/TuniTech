@@ -7,7 +7,6 @@ import { Download } from "lucide-react";
 import UserDashboard from "./UserDashboard/UserDashboard";
 import ReportDashboard from "./ReportDashboard/ReportDashboard";
 import JobDashboard from "./JobDashboard/JobDashboard";
-import DocumentDashboard from "./DocumentDashboard/DocumentDashboard";
 import CandidateDashboard from "./CandidateDashboard/CandidateDashboard";
 
 export default function Dashboard() {
@@ -27,11 +26,10 @@ export default function Dashboard() {
         </Button>
       </div>
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="users">Users</TabsTrigger>
-          <TabsTrigger value="reports">Reports</TabsTrigger>
+          <TabsTrigger value="reports">Hiring</TabsTrigger>
           <TabsTrigger value="jobs">Jobs</TabsTrigger>
-          <TabsTrigger value="documents">Documents</TabsTrigger>
           <TabsTrigger value="candidates">Candidates</TabsTrigger>
         </TabsList>
         <TabsContent value="users">
@@ -42,9 +40,6 @@ export default function Dashboard() {
         </TabsContent>
         <TabsContent value="jobs">
           <JobDashboard />
-        </TabsContent>
-        <TabsContent value="documents">
-          <DocumentDashboard />
         </TabsContent>
         <TabsContent value="candidates">
           <CandidateDashboard />

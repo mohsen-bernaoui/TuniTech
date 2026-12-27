@@ -11,17 +11,15 @@ import JobDetails from "../Jobs/ListJobsById/JobofferById";
 import JobOffer from "../Jobs/ListJobs/Joboffer";
 import Dashboard from "../../BackOffice/Dashboard/Dashboard";
 import Layout from "../Layout";
-import { jwtDecode } from "jwt-decode";
+import MyApplications from "../Hiring/MyApplications";
+import Pipeline from "../Hiring/Pipeline";
+import Interviews from "../Hiring/Interviews";
+import Notifications from "../Hiring/Notifications";
+import { session } from "@/services/session";
 
-// Function to check user role
-const isAdmin = () => {
-  const token = localStorage.getItem("token");
-  if (!token) return false;
-  console.log("🚀 ~ isAdmin ~ token:", token);
-
-  const decodedToken = jwtDecode(token);
-  return decodedToken?.role === "Admin";
-};
+// Decided when the page is shown, not once at start-up, so signing in takes effect at once.
+const AdminDashboard = () => (session().admin ? <Dashboard /> : <Navigate to="/home" />);
+const Applications = () => (session().admin ? <Pipeline /> : <MyApplications />);
 
 const router = createBrowserRouter([
   {
@@ -93,6 +91,30 @@ const router = createBrowserRouter([
         ),
       },
       {
+        path: "/applications",
+        element: (
+          <ProtectedRoute>
+            <Applications />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/interviews",
+        element: (
+          <ProtectedRoute>
+            <Interviews />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/notifications",
+        element: (
+          <ProtectedRoute>
+            <Notifications />
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: "/profile",
         element: (
           <ProtectedRoute>
@@ -104,7 +126,7 @@ const router = createBrowserRouter([
         path: "/dashboard",
         element: (
           <ProtectedRoute>
-            {isAdmin() ? <Dashboard /> : <Navigate to="/home" />}
+            <AdminDashboard />
           </ProtectedRoute>
         ),
       },
