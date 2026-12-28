@@ -16,8 +16,6 @@ import {
   ChevronUp,
   LogOut,
 } from "lucide-react";
-import WordRotate from "@/components/ui/word-rotate";
-import { RainbowButton } from "@/components/ui/rainbow-button";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -172,13 +170,8 @@ export default function NavbarComponent() {
               {!isLoggedIn ? (
                 <Dialog open={isOpen} onOpenChange={setIsOpen}>
                   <DialogTrigger asChild>
-                    <Button className="bg-white shadow-lg border border-gray-200 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary rounded-md p-2 transition duration-300">
-                      <RainbowButton>
-                        <WordRotate
-                          className="font-bold text-black dark:text-white"
-                          words={[alternatingText]}
-                        />
-                      </RainbowButton>
+                    <Button>
+                      {alternatingText}
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="sm:max-w-[425px] bg-white dark:bg-gray-800 rounded-lg shadow-xl transition-all duration-300">

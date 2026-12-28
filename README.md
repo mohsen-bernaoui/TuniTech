@@ -6,6 +6,8 @@ A recruitment platform. Candidates build a profile, apply and follow each applic
 people through the stages, schedule interviews and see how hiring is going. Every change that concerns
 a candidate reaches them as a notification.
 
+![Home page](docs/screenshots/home.png)
+
 ![Job offers](docs/screenshots/jobs.png)
 
 **Stack:** React, TypeScript, Vite, Tailwind and shadcn/ui; Node, Express 5, Mongoose and MongoDB;

@@ -75,12 +75,12 @@ function LoginComponent() {
   };
 
   return (
-    <Card className="bg-background/95">
+    <Card className="mx-auto my-12 w-full max-w-md">
       <CardHeader>
         <CardTitle className="text-2xl">
-          Enter your email below to login to your account
+          Sign in to TuniTech
         </CardTitle>
-        <CardDescription></CardDescription>
+        <CardDescription>Use the email you registered with.</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="grid gap-4">

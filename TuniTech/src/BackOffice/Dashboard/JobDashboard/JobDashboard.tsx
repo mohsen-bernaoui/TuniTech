@@ -89,7 +89,7 @@ export default function JobDashboard() {
 
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-      <Card className="col-span-full bg-gradient-to-r from-yellow-400 to-orange-500 text-white">
+      <Card className="col-span-full bg-[hsl(226_45%_16%)] text-white">
         <CardHeader>
           <CardTitle className="text-2xl">Job Market Analysis</CardTitle>
         </CardHeader>

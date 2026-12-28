@@ -1,6 +1,7 @@
 import { API_URL } from "../config";
 import axios from "axios";
 import setupInterceptors from "../setupInterceptors";
+import { logout, refreshToken } from "../session";
 import { jwtDecode } from "jwt-decode";
 const BASE_URL = API_URL;
 
@@ -32,15 +33,7 @@ const authService = {
       throw error.response.data;
     }
   },
-  logout: async () => {
-    try {
-      await axiosInstance.get("/Auth/logout");
-      localStorage.removeItem("token");
-      window.location.href = "/home";
-    } catch (error) {
-      throw error.response.data;
-    }
-  },
+  logout,
   register: async (userData) => {
     try {
       const response = await axiosInstance.post("/Auth/register", userData);
@@ -54,22 +47,7 @@ const authService = {
       );
     }
   },
-  refreshToken: async () => {
-    try {
-      const response = await axios.get(`${BASE_URL}/Auth/refreshToken`, {
-        withCredentials: true,
-      });
-      const { token } = response.data;
-      if (!token) {
-        await authService.logout();
-      }
-      return token;
-    } catch (error) {
-      console.error("Unable to refresh token:", error);
-      await authService.logout();
-      return null;
-    }
-  },
+  refreshToken,
   verifyToken: (token) => {
     return new Promise((resolve, reject) => {
       try {

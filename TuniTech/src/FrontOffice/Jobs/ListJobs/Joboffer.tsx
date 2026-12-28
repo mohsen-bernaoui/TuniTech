@@ -58,7 +58,7 @@ import { SaveButton, useSavedJobs } from "../SaveButton";
 import { session } from "@/services/session";
 
 function JobOffer() {
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(window.location.search).get("q") ?? "");
   const [jobs, setJobs] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
@@ -155,7 +155,7 @@ const handleApply = async (id) => {
           key={i}
           className="border border-gray-200 rounded overflow-hidden"
         >
-          <CardHeader className="bg-gradient-to-r from-gray-200 to-gray-300 p-4">
+          <CardHeader className="bg-muted p-4">
             <Skeleton className="h-6 w-3/4 mb-2" />
             <Skeleton className="h-4 w-1/2" />
           </CardHeader>
@@ -290,7 +290,7 @@ const handleApply = async (id) => {
               key={job._id}
               className="border border-gray-200 rounded rounded-2xl overflow-hidden shadow-lg"
             >
-              <CardHeader className="bg-gradient-to-r from-blue-700 via-blue-500 to-gray-500 text-white ">
+              <CardHeader className="bg-[hsl(226_45%_16%)] text-white ">
                 <h2 className="text-xl font-semibold">
                   <Link to={`/jobs/${job._id}`} className="hover:underline">
                     {job.title}

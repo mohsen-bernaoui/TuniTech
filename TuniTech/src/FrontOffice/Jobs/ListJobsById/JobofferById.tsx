@@ -90,7 +90,7 @@ export default function JobDetails() {
   return (
     <div className="container mx-auto p-4 mt-5">
       <Card className="border-none shadow-lg overflow-hidden">
-        <CardHeader className="bg-gradient-to-r from-blue-700 via-blue-500 to-gray-500 text-white">
+        <CardHeader className="bg-[hsl(226_45%_16%)] text-white">
           <div className="flex justify-between items-start">
             <div>
               <CardTitle className="text-3xl font-bold mb-2">
@@ -196,7 +196,7 @@ function JobDetailsSkeleton() {
   return (
     <div className="container mx-auto p-4 mt-5">
       <Card className="border-none shadow-lg overflow-hidden">
-        <CardHeader className="bg-gradient-to-r from-gray-300 to-gray-600">
+        <CardHeader className="bg-muted">
           <Skeleton className="h-8 w-3/4 bg-gray-300" />
           <Skeleton className="h-4 w-1/2 mt-2 bg-gray-300" />
         </CardHeader>

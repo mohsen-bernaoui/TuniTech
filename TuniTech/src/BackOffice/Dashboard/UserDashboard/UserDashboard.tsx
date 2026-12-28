@@ -134,7 +134,7 @@ export default function UserDashboard() {
 
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-      <Card className="col-span-full bg-gradient-to-r from-blue-500 to-purple-600 text-white">
+      <Card className="col-span-full bg-[hsl(226_45%_16%)] text-white">
         <CardHeader>
           <CardTitle className="text-2xl">User Insights</CardTitle>
         </CardHeader>
@@ -355,7 +355,7 @@ export default function UserDashboard() {
                       </TableRow>
                     ))
                   : currentUsers.map((user) => (
-                      <TableRow key={user.id} className="hover:bg-muted/50">
+                      <TableRow key={user._id} className="hover:bg-muted/50">
                         <TableCell className="text-center font-medium">{user.firstName} {user.lastName}</TableCell>
                         <TableCell className="text-center">{user.email}</TableCell>
                         <TableCell>

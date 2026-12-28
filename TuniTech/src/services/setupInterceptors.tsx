@@ -1,4 +1,4 @@
-import authService from "./Auth/authServices";
+import { logout, refreshToken } from "./session";
 
 export default function setupInterceptors(axiosInstance, exceptionRoutes) {
   // Request Interceptor
@@ -28,7 +28,7 @@ export default function setupInterceptors(axiosInstance, exceptionRoutes) {
         error.response &&
         error.response.data.message === "jwt must be provided"
       ) {
-        await authService.logout();
+        await logout();
         return Promise.reject(error); // Reject without retrying
       }
 
@@ -45,9 +45,9 @@ export default function setupInterceptors(axiosInstance, exceptionRoutes) {
           originalRequest._retry = true;
 
           try {
-            const newToken = await authService.refreshToken();
+            const newToken = await refreshToken();
             if (!newToken) {
-              await authService.logout();
+              await logout();
               return Promise.reject(error); // Reject without retrying
             }
 
@@ -57,7 +57,7 @@ export default function setupInterceptors(axiosInstance, exceptionRoutes) {
 
             return axiosInstance(originalRequest);
           } catch (refreshError) {
-            await authService.logout();
+            await logout();
             return Promise.reject(refreshError); // Reject without retrying
           }
         }
