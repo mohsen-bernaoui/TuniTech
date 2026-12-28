@@ -9,7 +9,7 @@ type Job = { _id: string; title: string; location?: string; salary?: number; typ
 
 const STEPS = [
   { icon: Send, title: "Apply once", text: "Your profile, skills and experience travel with every application." },
-  { icon: ClipboardCheck, title: "Follow each step", text: "See whether you are submitted, in review, invited or hired." },
+  { icon: ClipboardCheck, title: "Follow each step", text: "See whether you are in review, invited or hired." },
   { icon: BellRing, title: "Get told", text: "A notification arrives when a recruiter moves you forward or books an interview." },
 ];
 
@@ -55,11 +55,11 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-4 py-14">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-4 py-14">
         <section aria-labelledby="open-jobs" className="flex flex-col gap-5">
           <div className="flex items-end justify-between gap-4">
             <h2 id="open-jobs" className="text-2xl font-bold tracking-tight">Open positions</h2>
-            <Link to="/jobs" className="flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
+            <Link to="/jobs" className="flex items-center gap-1 py-1 text-sm font-semibold text-primary hover:underline">
               All jobs <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
@@ -98,7 +98,7 @@ export default function HomePage() {
             ))}
           </ol>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

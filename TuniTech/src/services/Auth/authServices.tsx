@@ -30,7 +30,7 @@ const authService = {
       window.location.href = "/home";
       return token;
     } catch (error) {
-      throw error.response.data;
+      throw error; // the form reads error.response.status
     }
   },
   logout,
@@ -43,7 +43,7 @@ const authService = {
       return response.data.message;
     } catch (error) {
       throw new Error(
-        error.response.data.message || "An error occurred during registration"
+        error.response?.data?.message || "Registration did not go through. Try again."
       );
     }
   },

@@ -1,10 +1,10 @@
 import { card, Empty, STAGE_LABEL, useApi } from "@/FrontOffice/Hiring/parts";
 import type { Application, Interview, Stage } from "@/services/api";
 
-const STAGES: Stage[] = ["submitted", "in review", "interview", "hired", "rejected"];
+const STAGES: Stage[] = ["in review", "interview", "hired", "rejected"];
 
 /** One series, so one hue; each bar carries its own label and value. */
-function Bars({ title, rows }: { title: string; rows: [string, number][] }) {
+export function Bars({ title, rows }: { title: string; rows: [string, number][] }) {
   const most = Math.max(1, ...rows.map(([, value]) => value));
   return (
     <section className={card}>
@@ -13,7 +13,7 @@ function Bars({ title, rows }: { title: string; rows: [string, number][] }) {
         {rows.map(([label, value]) => (
           <li key={label} className="grid grid-cols-[9rem_1fr_2rem] items-center gap-2 text-sm">
             <span className="truncate" title={label}>{label}</span>
-            <span className="h-3 rounded-r bg-blue-600" style={{ width: `${(value / most) * 100}%` }} />
+            <span className="h-3 rounded-r bg-primary" style={{ width: `${(value / most) * 100}%` }} />
             <span className="text-right tabular-nums">{value}</span>
           </li>
         ))}
@@ -36,7 +36,7 @@ export default function ReportDashboard() {
   if (!list.length) return <Empty>Reports appear once candidates apply.</Empty>;
 
   return (
-    <div className="grid gap-4 py-4">
+    <div className="grid grid-cols-1 gap-4 py-4">
       <div className="grid gap-3 sm:grid-cols-3">
         {([
           ["Applications", list.length],

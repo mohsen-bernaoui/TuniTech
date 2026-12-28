@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import candidateServices from "@/services/Candidates/candidateServices";
 
+import { StageBadge } from "@/FrontOffice/Hiring/parts";
 export default function CandidateProfile() {
   const [candidate, setCandidate] = useState<any>(null);
   const { id } = useParams<{ id: string }>();
@@ -44,48 +45,48 @@ export default function CandidateProfile() {
   return (
     <div>
       <Card className="w-full max-w-4xl mx-auto my-4">
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center space-x-4">
             <Avatar className="w-16 h-16">
-              <AvatarImage
-                src={`https://api.dicebear.com/6.x/initials/svg?seed=${candidate?.userId.firstName}`}
-                alt={candidate?.userId.firstName}
-              />
               <AvatarFallback>
-                {candidate?.userId.firstName
-                  .split(" ")
-                  .map((n: string) => n[0])
-                  .join("")}
+                {[candidate.userId.firstName, candidate.userId.lastName].map((part: string) => part?.[0]).join("")}
               </AvatarFallback>
             </Avatar>
             <div>
-              <CardTitle className="text-2xl font-bold">
+              <h1 className="text-2xl font-bold">
                 {candidate?.userId.firstName} {candidate?.userId.lastName}
-              </CardTitle>
+              </h1>
               <p className="text-sm text-muted-foreground">
                 {candidate?.userId.email}
               </p>
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            <Badge variant="secondary">{candidate?.status}</Badge>
+            <ul className="grid justify-items-end gap-1">
+              {candidate.applications.map((a) => (
+                <li key={a.jobId} className="flex items-center gap-2 text-sm">
+                  <span>{a.title}</span>
+                  <StageBadge stage={a.status} />
+                </li>
+              ))}
+            </ul>
           </div>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg font-semibold flex items-center">
+                <h2 className="text-lg font-semibold flex items-center">
                   <GraduationCapIcon className="mr-2 h-5 w-5" />
                   Education
-                </CardTitle>
+                </h2>
               </CardHeader>
               <CardContent>
                 {candidate?.education.map((edu: any, index: number) => (
                   <div key={index} className="mb-4">
-                    <h4 className="font-medium">
+                    <h3 className="font-medium">
                       {edu.degree} in {edu.fieldOfStudy}
-                    </h4>
+                    </h3>
                     <p className="text-sm text-muted-foreground flex items-center">
                       <BuildingIcon className="mr-1 h-4 w-4" />
                       {edu.institution}
@@ -103,15 +104,15 @@ export default function CandidateProfile() {
             </Card>
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg font-semibold flex items-center">
+                <h2 className="text-lg font-semibold flex items-center">
                   <BriefcaseIcon className="mr-2 h-5 w-5" />
                   Work Experience
-                </CardTitle>
+                </h2>
               </CardHeader>
               <CardContent>
                 {candidate?.workExperience.map((exp: any, index: number) => (
                   <div key={index} className="mb-4">
-                    <h4 className="font-medium">{exp.position}</h4>
+                    <h3 className="font-medium">{exp.position}</h3>
                     <p className="text-sm text-muted-foreground flex items-center">
                       <BuildingIcon className="mr-1 h-4 w-4" />
                       {exp.company}

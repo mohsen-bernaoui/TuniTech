@@ -93,13 +93,14 @@ export default function JobDetails() {
         <CardHeader className="bg-[hsl(226_45%_16%)] text-white">
           <div className="flex justify-between items-start">
             <div>
-              <CardTitle className="text-3xl font-bold mb-2">
+              <h1 className="mb-2 text-3xl font-bold">
                 {job.title}
-              </CardTitle>
+              </h1>
               <CardDescription className="text-white max-w-2xl font-semibold">
                 {job.description}
               </CardDescription>
             </div>
+            {job.priority && (
             <Badge
               variant={
                 job.priority === "high"
@@ -112,6 +113,7 @@ export default function JobDetails() {
             >
               {job.priority} priority
             </Badge>
+            )}
           </div>
         </CardHeader>
         <CardContent className="pt-6">
@@ -135,7 +137,7 @@ export default function JobDetails() {
               <InfoItem
                 icon={<UsersIcon className="w-5 h-5" />}
                 label="Applicants"
-                value={`${job.candidatesApplied.length} candidate(s) applied`}
+                value={`${job.candidatesApplied.length} ${job.candidatesApplied.length === 1 ? "candidate" : "candidates"}`}
               />
             </div>
             <div className="space-y-4">
@@ -152,7 +154,7 @@ export default function JobDetails() {
             </div>
           </div>
           <div className="mt-6">
-            <h3 className="text-lg font-semibold mb-2">Requirements</h3>
+            <h2 className="text-lg font-semibold mb-2">Requirements</h2>
             <p className="text-gray-700">{job.requirements}</p>
           </div>
           <div className="mt-8 flex flex-col sm:flex-row gap-4">

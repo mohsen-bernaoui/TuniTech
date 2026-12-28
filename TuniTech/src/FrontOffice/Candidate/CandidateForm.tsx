@@ -3,24 +3,23 @@
 import { useState, useEffect } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { PlusCircleIcon, MinusCircleIcon } from "lucide-react";
 import candidateServices from "@/services/Candidates/candidateServices";
+import { problem } from "@/services/api";
+import { fullName } from "./CandidateTable";
 
 export default function CandidateForm() {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
+  const [name, setName] = useState("");
+  // saving before the profile arrives would write empty lists over it
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState("");
   const { register, handleSubmit, reset, control } = useForm();
   const {
     fields: educationFields,
@@ -42,104 +41,66 @@ export default function CandidateForm() {
   const { id } = useParams<{ id: string }>();
 
   useEffect(() => {
-    if (id) {
-      const loadCandidate = async () => {
-        const data = await candidateServices.getCandidate(id);
-        reset(data);
-      };
-      loadCandidate();
-    }
+    if (!id) return;
+    candidateServices
+      .getCandidate(id)
+      .then((data) => {
+        setName(fullName(data));
+        setLoaded(true);
+        // <input type="date"> only takes yyyy-mm-dd; the API sends a full timestamp.
+        const day = (entry) => ({ ...entry, startDate: entry.startDate?.slice(0, 10) ?? "", endDate: entry.endDate?.slice(0, 10) ?? "" });
+        reset({
+          education: data.education.map(day),
+          workExperience: data.workExperience.map(day),
+          socialLinks: data.socialLinks,
+        });
+      })
+      .catch((failure) => setError(problem(failure)));
   }, [id, reset]);
 
   const onSubmit = async (data) => {
     setIsLoading(true);
+    setError("");
     try {
-      await candidateServices.createCandidate(data);
+      if (id) await candidateServices.updateCandidate(id, data);
+      else await candidateServices.createCandidate(data);
       navigate("/candidates");
-    } catch (error) {
-      console.error("Submission error:", error); // Log full error details
+    } catch (failure) {
+      setError(problem(failure));
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
+
+  if (id && !loaded)
+    return (
+      <p role={error ? "alert" : "status"} className="p-6 text-center">
+        {error || "Loading the profile"}
+      </p>
+    );
 
   return (
     <div>
       <Card className="w-full max-w-4xl mx-auto ">
         <CardHeader>
-          <CardTitle className="text-2xl font-bold ">
-            {id ? "Edit" : "Create"} Candidate Profile 👔
-          </CardTitle>
+          <h1 className="text-2xl font-bold">{id ? `Edit ${name || "candidate"}` : "Create a candidate profile"}</h1>
+          {id && <p className="text-sm text-muted-foreground">Change an application's stage from the Applications page.</p>}
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label
-                  htmlFor="name"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Name 🙋🏻‍♂️
-                </label>
-                <Input
-                  id="name"
-                  {...register("name", { required: true })}
-                  className="mt-1"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="email"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Email 📩
-                </label>
-                <Input
-                  id="email"
-                  type="email"
-                  {...register("email", { required: true })}
-                  className="mt-1"
-                />
-              </div>
-            </div>
             <div>
-              <label
-                htmlFor="status"
-                className="block text-sm font-medium text-gray-700"
-              >
-                Status 💼
-              </label>
-              <Select
-                onValueChange={(value) =>
-                  register("status").onChange({ target: { value } })
-                }
-              >
-                <SelectTrigger className="w-full mt-1">
-                  <SelectValue placeholder="Select status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="new">New</SelectItem>
-                  <SelectItem value="in review">In Review</SelectItem>
-                  <SelectItem value="interview">Interview</SelectItem>
-                  <SelectItem value="hired">Hired</SelectItem>
-                  <SelectItem value="rejected">Rejected</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <Separator />
-            <div>
-              <h3 className="text-lg font-semibold mb-2">Education 🎓</h3>
+              <h2 className="text-lg font-semibold mb-2">Education</h2>
               {educationFields.map((field, index) => (
                 <div
                   key={field.id}
-                  className="space-y-4 p-4 bg-gray-50 rounded-md mb-4 border-dashed border-2"
+                  className="space-y-4 p-4 rounded-md mb-4 border"
                 >
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label
                         htmlFor={`education.${index}.institution`}
-                        className="block text-sm font-medium text-gray-700"
+                        className="block text-sm font-medium text-foreground"
                       >
-                        Institution 🏛️
+                        Institution
                       </label>
                       <Input
                         id={`education.${index}.institution`}
@@ -150,9 +111,9 @@ export default function CandidateForm() {
                     <div>
                       <label
                         htmlFor={`education.${index}.degree`}
-                        className="block text-sm font-medium text-gray-700"
+                        className="block text-sm font-medium text-foreground"
                       >
-                        Degree 📚
+                        Degree
                       </label>
                       <Input
                         id={`education.${index}.degree`}
@@ -165,7 +126,7 @@ export default function CandidateForm() {
                     <div>
                       <label
                         htmlFor={`education.${index}.startDate`}
-                        className="block text-sm font-medium text-gray-700"
+                        className="block text-sm font-medium text-foreground"
                       >
                         Start Date
                       </label>
@@ -179,7 +140,7 @@ export default function CandidateForm() {
                     <div>
                       <label
                         htmlFor={`education.${index}.endDate`}
-                        className="block text-sm font-medium text-gray-700"
+                        className="block text-sm font-medium text-foreground"
                       >
                         End Date
                       </label>
@@ -221,19 +182,19 @@ export default function CandidateForm() {
             </div>
             <Separator />
             <div>
-              <h3 className="text-lg font-semibold mb-2">Work Experience 💻</h3>
+              <h2 className="text-lg font-semibold mb-2">Work Experience</h2>
               {workFields.map((field, index) => (
                 <div
                   key={field.id}
-                  className="space-y-4 p-4 bg-gray-50 rounded-md mb-4 border-dashed border-2"
+                  className="space-y-4 p-4 rounded-md mb-4 border"
                 >
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label
                         htmlFor={`workExperience.${index}.company`}
-                        className="block text-sm font-medium text-gray-700"
+                        className="block text-sm font-medium text-foreground"
                       >
-                        Company 🏙️
+                        Company
                       </label>
                       <Input
                         id={`workExperience.${index}.company`}
@@ -244,9 +205,9 @@ export default function CandidateForm() {
                     <div>
                       <label
                         htmlFor={`workExperience.${index}.position`}
-                        className="block text-sm font-medium text-gray-700"
+                        className="block text-sm font-medium text-foreground"
                       >
-                        Position ♟️
+                        Position
                       </label>
                       <Input
                         id={`workExperience.${index}.position`}
@@ -259,7 +220,7 @@ export default function CandidateForm() {
                     <div>
                       <label
                         htmlFor={`workExperience.${index}.startDate`}
-                        className="block text-sm font-medium text-gray-700"
+                        className="block text-sm font-medium text-foreground"
                       >
                         Start Date
                       </label>
@@ -273,7 +234,7 @@ export default function CandidateForm() {
                     <div>
                       <label
                         htmlFor={`workExperience.${index}.endDate`}
-                        className="block text-sm font-medium text-gray-700"
+                        className="block text-sm font-medium text-foreground"
                       >
                         End Date
                       </label>
@@ -288,9 +249,9 @@ export default function CandidateForm() {
                   <div>
                     <label
                       htmlFor={`workExperience.${index}.responsibilities`}
-                      className="block text-sm font-medium text-gray-700"
+                      className="block text-sm font-medium text-foreground"
                     >
-                      Responsibilities 🤝🏼
+                      Responsibilities
                     </label>
                     <Textarea
                       id={`workExperience.${index}.responsibilities`}
@@ -335,12 +296,12 @@ export default function CandidateForm() {
             </div>
             <Separator />
             <div>
-              <h3 className="text-lg font-semibold mb-2">Social Links 🔗</h3>
+              <h2 className="text-lg font-semibold mb-2">Social Links</h2>
               <div className="space-y-4">
                 <div>
                   <label
                     htmlFor="linkedIn"
-                    className="block text-sm font-medium text-gray-700"
+                    className="block text-sm font-medium text-foreground"
                   >
                     LinkedIn
                   </label>
@@ -359,7 +320,7 @@ export default function CandidateForm() {
                 </div>
 
                 <div>
-                  <label htmlFor="github" className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="github" className="block text-sm font-medium text-foreground">
                     GitHub
                   </label>
                   <div className="flex mt-1">
@@ -376,7 +337,7 @@ export default function CandidateForm() {
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="personalWebsite" className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="personalWebsite" className="block text-sm font-medium text-foreground">
                     Personal Website
                   </label>
                   <div className="flex mt-1">
@@ -394,6 +355,7 @@ export default function CandidateForm() {
                 </div>
               </div>
             </div>
+            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             <Button type="submit" disabled={isLoading} className="w-full">
               {isLoading ? "Saving..." : "Save"}
             </Button>

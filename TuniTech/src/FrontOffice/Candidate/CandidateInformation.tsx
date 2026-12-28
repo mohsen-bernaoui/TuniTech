@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type ComponentProps, type FormEvent } from "react";
 import { api, problem } from "@/services/api";
 import { card, Empty, field, Page, useApi } from "../Hiring/parts";
 
@@ -11,8 +11,16 @@ const years = (from?: string, to?: string) =>
 
 const primary = "rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white dark:bg-gray-100 dark:text-gray-900";
 
+/** An input under its label, so the name of the field stays in view while typing. */
+const Field = ({ label, wide, ...input }: ComponentProps<"input"> & { label: string; wide?: boolean }) => (
+  <label className={`grid gap-1 text-sm ${wide ? "sm:col-span-2" : ""}`}>
+    {label}
+    <input {...input} className={`${field} w-full`} />
+  </label>
+);
+
 const Remove = ({ what, onClick }: { what: string; onClick: () => void }) => (
-  <button type="button" className="text-sm text-red-700 underline" aria-label={`Remove ${what}`} onClick={onClick}>
+  <button type="button" className="py-1 text-sm text-red-700 underline" aria-label={`Remove ${what}`} onClick={onClick}>
     Remove
   </button>
 );
@@ -30,13 +38,13 @@ export default function CandidateInformation() {
 
   const save = (changes: Partial<Record_>) =>
     api.put("/Candidates/me", changes).then(
-      () => { setFailure(""); return reload(); },
-      (reason) => setFailure(problem(reason)),
+      () => { setFailure(""); reload(); return true; },
+      (reason) => { setFailure(problem(reason)); return false; },
     );
 
   const add = (list: "education" | "workExperience") => (event: FormEvent<HTMLFormElement>) => {
     const form = event.currentTarget;
-    save({ [list]: [...data![list], entries(event)] }).then(() => form.reset());
+    save({ [list]: [...data![list], entries(event)] }).then((saved) => { if (saved) form.reset(); });
   };
   const without = <T,>(items: T[], index: number) => items.filter((_, i) => i !== index);
 
@@ -50,19 +58,19 @@ export default function CandidateInformation() {
               {data.skills.map((skill, index) => (
                 <li key={skill} className="flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-sm text-blue-900">
                   {skill}
-                  <button type="button" aria-label={`Remove ${skill}`} onClick={() => save({ skills: without(data.skills, index) })}>×</button>
+                  <button type="button" className="grid size-6 place-items-center rounded-full" aria-label={`Remove ${skill}`} onClick={() => save({ skills: without(data.skills, index) })}>×</button>
                 </li>
               ))}
             </ul>
             <form
-              className="flex gap-2"
+              className="flex items-end gap-2"
               onSubmit={(event) => {
                 const form = event.currentTarget;
                 const skill = String(entries(event).skill ?? "").trim();
-                if (skill && !data.skills.includes(skill)) save({ skills: [...data.skills, skill] }).then(() => form.reset());
+                if (skill && !data.skills.includes(skill)) save({ skills: [...data.skills, skill] }).then((saved) => { if (saved) form.reset(); });
               }}
             >
-              <input name="skill" required maxLength={40} aria-label="New skill" placeholder="Java, Docker, Figma…" className={field} />
+              <Field label="New skill" name="skill" required maxLength={40} placeholder="Java, Docker, Figma…" />
               <button className={primary}>Add skill</button>
             </form>
           </section>
@@ -81,11 +89,11 @@ export default function CandidateInformation() {
               </article>
             ))}
             <form onSubmit={add("workExperience")} className="grid gap-2 sm:grid-cols-2">
-              <input name="position" required aria-label="Position" placeholder="Position" className={field} />
-              <input name="company" required aria-label="Company" placeholder="Company" className={field} />
-              <label className="text-sm">From<input name="startDate" type="date" required className={`${field} w-full`} /></label>
-              <label className="text-sm">To (empty if current)<input name="endDate" type="date" className={`${field} w-full`} /></label>
-              <input name="responsibilities" aria-label="What you did" placeholder="What you did" className={`${field} sm:col-span-2`} />
+              <Field label="Position" name="position" required />
+              <Field label="Company" name="company" required />
+              <Field label="From" name="startDate" type="date" required />
+              <Field label="To (empty if current)" name="endDate" type="date" />
+              <Field label="What you did" name="responsibilities" wide />
               <button className={`${primary} justify-self-start`}>Add experience</button>
             </form>
           </section>
@@ -104,11 +112,11 @@ export default function CandidateInformation() {
               </article>
             ))}
             <form onSubmit={add("education")} className="grid gap-2 sm:grid-cols-2">
-              <input name="institution" required aria-label="School" placeholder="School" className={field} />
-              <input name="degree" required aria-label="Degree" placeholder="Degree" className={field} />
-              <input name="fieldOfStudy" aria-label="Field of study" placeholder="Field of study" className={`${field} sm:col-span-2`} />
-              <label className="text-sm">From<input name="startDate" type="date" required className={`${field} w-full`} /></label>
-              <label className="text-sm">To (empty if current)<input name="endDate" type="date" className={`${field} w-full`} /></label>
+              <Field label="School" name="institution" required />
+              <Field label="Degree" name="degree" required />
+              <Field label="Field of study" name="fieldOfStudy" wide />
+              <Field label="From" name="startDate" type="date" required />
+              <Field label="To (empty if current)" name="endDate" type="date" />
               <button className={`${primary} justify-self-start`}>Add education</button>
             </form>
           </section>

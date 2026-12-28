@@ -7,7 +7,7 @@ const Layout = () => {
   return (
     <div className="min-h-screen flex flex-col  bg-gray-50 dark:bg-gray-900">
       {/* Navbar at the top */}
-      <header className="w-full z-10">
+      <header className="z-10 w-full">
         <Navbar />
       </header>
 
@@ -16,10 +16,7 @@ const Layout = () => {
         <Outlet />
       </main>
 
-      {/* Footer at the bottom */}
-      <footer className="w-full">
-        <Footer1 />
-      </footer>
+      <Footer1 />
     </div>
   );
 };

@@ -1,260 +1,162 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { motion, AnimatePresence } from "framer-motion";
-import { Link, useLocation } from "react-router-dom";
-import { session } from "@/services/session";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown, LogOut, Menu, User } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
-  User,
-  Briefcase,
-  Home,
-  ClipboardList,
-  Calendar,
-  Bell,
-  Settings,
-  ChevronUp,
-  LogOut,
-} from "lucide-react";
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-} from "@/components/ui/navigation-menu";
-import LoginComponent from "./Auth/login";
-import RegisterComponent from "./Auth/register";
-import { Separator } from "@radix-ui/react-separator";
-import userService from "@/services/User/UserService";
-import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
-import {
+  DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
+import { session } from "@/services/session";
+import LoginComponent from "./Auth/login";
+import RegisterComponent from "./Auth/register";
+import userService from "@/services/User/UserService";
 import authService from "@/services/Auth/authServices";
 
-// Dummy Sign In and Register forms
 const SignInForm = () => <LoginComponent />;
 const RegisterForm = () => <RegisterComponent />;
 
-// Define navigation items
 const menuItems = [
-  { name: "Home", icon: Home, href: "/home", description: "Go to homepage" },
-  { name: "Jobs", icon: Briefcase, href: "/jobs", description: "Browse job offers" },
-  { name: "Applications", icon: ClipboardList, href: "/applications", description: "Follow applications", protected: true },
-  { name: "Interviews", icon: Calendar, href: "/interviews", description: "Scheduled interviews", protected: true },
-  { name: "Notifications", icon: Bell, href: "/notifications", description: "News for you", protected: true },
-  {
-    name: "Settings",
-    icon: Settings,
-    description: "Account settings",
-    subItems: [{ name: "Profile", href: "/profile" }],
-    protected: true, // Only logged-in users
-  },
-  {
-    name: "Dashboard",
-    icon: User,
-    href: "/dashboard",
-    description: "Admin Dashboard",
-    adminOnly: true, // Only admin users
-  },
+  { name: "Home", href: "/home" },
+  { name: "Jobs", href: "/jobs" },
+  { name: "Applications", href: "/applications", signedIn: true },
+  { name: "Interviews", href: "/interviews", signedIn: true },
+  { name: "Notifications", href: "/notifications", signedIn: true },
+  { name: "Dashboard", href: "/dashboard", adminOnly: true },
 ];
 
 export default function NavbarComponent() {
-  const [Username, setUsername] = useState("");
+  const [username, setUsername] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const [activeForm, setActiveForm] = useState("signin");
-  const [alternatingText, setAlternatingText] = useState("Sign In");
 
   // Read on every page change, so the menu follows sign in and sign out without a reload.
   useLocation();
   const { signedIn: isLoggedIn, admin: isAdmin } = session();
   useEffect(() => {
+    if (!isLoggedIn) return;
     userService
       .getLogedInUser()
       .then((data) => setUsername(data.firstName))
-      .catch(() => {}); // not signed in
+      .catch(() => {}); // the name is decoration; the menu works without it
   }, [isLoggedIn]);
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setAlternatingText((prev) =>
-        prev === "Sign In" ? "Register" : "Sign In"
-      );
-    }, 3000);
 
-    return () => clearInterval(interval);
-  }, []);
-
-  const handleLogout = () => {
-    authService.logout();
-  };
-
-  // Filter menu items based on authentication and role
-  const visibleMenuItems = menuItems.filter((item) => {
-    if (item.protected && !isLoggedIn) return false;
-    if (item.adminOnly && !isAdmin) return false;
-    return true;
-  });
+  const links = menuItems.filter((item) => (!item.signedIn || isLoggedIn) && (!item.adminOnly || isAdmin));
+  const account = username || "Account";
 
   return (
-    <div className="bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
-      <nav className="bg-white dark:bg-gray-800 shadow-lg transition-colors duration-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            {/* Logo Section */}
-            <div className="flex">
-              <div className="flex-shrink-0 flex items-center">
-                <Link to="/" className="text-2xl font-bold text-primary">
-                  TuniTech
-                </Link>
-              </div>
+    <nav aria-label="Main" className="border-b bg-card">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link to="/" className="text-2xl font-bold text-primary">
+          TuniTech
+        </Link>
 
-              {/* Navigation Menu */}
-              <div className="hidden sm:ml-6 sm:flex sm:items-center">
-                <NavigationMenu>
-                  <NavigationMenuList>
-                    {visibleMenuItems.map((item) => (
-                      <NavigationMenuItem key={item.name}>
-                        <NavigationMenuTrigger className="flex items-center">
-                          <item.icon className="mr-2 h-4 w-4" />
-                          {item.name}
-                        </NavigationMenuTrigger>
-                        <NavigationMenuContent>
-                          <ul className="grid gap-3 p-6 md:w-[400px] lg:w-[500px]">
-                            <li className="row-span-3">
-                              <NavigationMenuLink asChild>
-                                <Link to={item.href}>
-                                  <div className="p-6">
-                                    <item.icon className="h-6 w-6" />
-                                    <div className="text-lg font-medium">
-                                      {item.name}
-                                    </div>
-                                    <p className="text-sm text-muted-foreground">
-                                      {item.description}
-                                    </p>
-                                  </div>
-                                </Link>
-                              </NavigationMenuLink>
-                            </li>
-                            {item.subItems?.map((subItem) => (
-                              <li key={subItem.name}>
-                                <NavigationMenuLink asChild>
-                                  <Link to={subItem.href}>
-                                    <div className="p-3">
-                                      {subItem.name}
-                                      <p className="text-xs text-muted-foreground">
-                                        {subItem.description}
-                                      </p>
-                                    </div>
-                                  </Link>
-                                </NavigationMenuLink>
-                              </li>
-                            ))}
-                          </ul>
-                        </NavigationMenuContent>
-                      </NavigationMenuItem>
-                    ))}
-                  </NavigationMenuList>
-                </NavigationMenu>
-              </div>
-            </div>
+        <ul className="hidden flex-1 items-center gap-1 lg:flex">
+          {links.map((item) => (
+            <li key={item.href}>
+              <NavLink
+                to={item.href}
+                className={({ isActive }) =>
+                  `rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                    isActive ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"
+                  }`
+                }
+              >
+                {item.name}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
 
-            {/* Sign In / Register Button or Logged In Status */}
-            <div className="hidden sm:flex sm:items-center">
-              {!isLoggedIn ? (
-                <Dialog open={isOpen} onOpenChange={setIsOpen}>
-                  <DialogTrigger asChild>
-                    <Button>
-                      {alternatingText}
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="sm:max-w-[425px] bg-white dark:bg-gray-800 rounded-lg shadow-xl transition-all duration-300">
-                    <div className="flex justify-center space-x-9 mb-4">
-                      <Button onClick={() => setActiveForm("signin")}>
-                        Sign In
-                      </Button>
-                      <Separator orientation="vertical" />
-                      <Button onClick={() => setActiveForm("register")}>
-                        Register
-                      </Button>
-                    </div>
-                    <AnimatePresence mode="wait">
-                      <motion.div
-                        key={activeForm}
-                        initial={{
-                          x: activeForm === "signin" ? -300 : 300,
-                          opacity: 0,
-                        }}
-                        animate={{ x: 0, opacity: 1 }}
-                        exit={{
-                          x: activeForm === "signin" ? 300 : -300,
-                          opacity: 0,
-                        }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        {activeForm === "signin" ? (
-                          <SignInForm />
-                        ) : (
-                          <RegisterForm />
-                        )}
-                      </motion.div>
-                    </AnimatePresence>
-                  </DialogContent>
-                </Dialog>
-              ) : (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button>
-                      <User className="w-5 h-5 mr-2" />
-                      {Username} 
-                      <ChevronUp className="ml-auto" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    className="w-60 rounded-xl"
-                    align="center"
-                    side="bottom"
+        <div className="hidden lg:block">
+          {!isLoggedIn ? (
+            <Dialog open={isOpen} onOpenChange={setIsOpen}>
+              <DialogTrigger asChild>
+                <Button>Sign In</Button>
+              </DialogTrigger>
+              <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[425px]">
+                <DialogTitle className="sr-only">Sign in or register</DialogTitle>
+                <div className="mb-4 flex justify-center gap-2">
+                  <Button variant={activeForm === "signin" ? "default" : "ghost"} aria-pressed={activeForm === "signin"} onClick={() => setActiveForm("signin")}>
+                    Sign In
+                  </Button>
+                  <Button variant={activeForm === "register" ? "default" : "ghost"} aria-pressed={activeForm === "register"} onClick={() => setActiveForm("register")}>
+                    Register
+                  </Button>
+                </div>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={activeForm}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.15 }}
                   >
-                    <DropdownMenuLabel className="text-xs text-muted-foreground">
-                      Settings
-                    </DropdownMenuLabel>
-                    <DropdownMenuItem>
-                      <Button className="flex items-center w-full h-full text-black hover:bg-gray-200 bg-gray-100 ">
-                        <Link
-                          to="/profile"
-                          className="flex items-center w-full"
-                        >
-                          <User className="w-5 h-5 mr-3" />
-                          <span>See my Profile</span>
-                        </Link>
-                      </Button>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <span>Billing</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <Button
-                        onClick={handleLogout}
-                        className="flex items-center w-full h-full text-white hover:bg-red-700 bg-red-600 hover:text-white"
-                      >
-                        <LogOut className="w-5 h-5 mr-3" />
-                        LogOut
-                      </Button>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
-            </div>
-          </div>
+                    {activeForm === "signin" ? <SignInForm /> : <RegisterForm />}
+                  </motion.div>
+                </AnimatePresence>
+              </DialogContent>
+            </Dialog>
+          ) : (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                  <User className="mr-2 h-4 w-4" />
+                  {account}
+                  <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-48" align="end">
+                <DropdownMenuItem asChild>
+                  <Link to="/profile">
+                    <User className="mr-2 h-4 w-4" /> Profile
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => authService.logout()}>
+                  <LogOut className="mr-2 h-4 w-4" /> Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
-      </nav>
-    </div>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="icon" className="lg:hidden" aria-label="Menu">
+              <Menu className="h-5 w-5" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="w-56" align="end">
+            {links.map((item) => (
+              <DropdownMenuItem key={item.href} asChild className="py-2.5">
+                <Link to={item.href}>{item.name}</Link>
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
+            {isLoggedIn ? (
+              <>
+                <DropdownMenuItem asChild className="py-2.5">
+                  <Link to="/profile">Profile</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem className="py-2.5" onSelect={() => authService.logout()}>
+                  Sign out
+                </DropdownMenuItem>
+              </>
+            ) : (
+              <DropdownMenuItem asChild className="py-2.5">
+                <Link to="/login">Sign in</Link>
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </nav>
   );
 }

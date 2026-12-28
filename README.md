@@ -17,8 +17,7 @@ Docker Compose; GitHub Actions.
 
 ```mermaid
 flowchart LR
-  apply([Candidate applies]) --> submitted[Submitted]
-  submitted --> review[In review]
+  apply([Candidate applies]) --> review[In review]
   review --> interview[Interview]
   interview --> hired[Hired]
   review --> rejected[Not retained]

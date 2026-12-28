@@ -1,14 +1,13 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ConfettiButton } from "@/components/ui/confetti";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -19,19 +18,13 @@ import {
 import authService from "../../services/Auth/authServices";
 import { useNavigate } from "react-router-dom"; // Import useNavigate for React Router v6
 
-// Helper function for validating the phone number format
-const validatePhone = (phone: string) => {
-  const phoneRegex = /^[0-9]{10}$/;
-  return phoneRegex.test(phone);
-};
+// Spaces, dashes, brackets and a leading + are how people type numbers. Tunisian ones have 8 digits.
+const validatePhone = (phone: string) => /^\+?\d{8,15}$/.test(phone.replace(/[\s().-]/g, ""));
 
-// Helper function to check if the user is over 18
 const isAdult = (dob: string) => {
-  const birthDate = new Date(dob);
-  const today = new Date();
-  const age = today.getFullYear() - birthDate.getFullYear();
-  const monthDifference = today.getMonth() - birthDate.getMonth();
-  return age > 18 || (age === 18 && monthDifference >= 0);
+  const latest = new Date();
+  latest.setFullYear(latest.getFullYear() - 18);
+  return new Date(dob) <= latest;
 };
 
 function RegisterComponent() {
@@ -86,11 +79,13 @@ function RegisterComponent() {
     if (!gender) newErrors.gender = "Gender is required";
     if (!phone) newErrors.phone = "Phone number is required";
     else if (!validatePhone(phone))
-      newErrors.phone = "Phone number must be 10 digits";
+      newErrors.phone = "Enter a phone number with 8 to 15 digits";
     if (!address) newErrors.address = "Address is required";
 
     return newErrors;
   };
+
+  const [failure, setFailure] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,6 +97,7 @@ function RegisterComponent() {
       return; // Prevent form submission if there are validation errors
     }
 
+    setFailure("");
     try {
       const message = await authService.register(formData);
       if (message === "User created") {
@@ -110,15 +106,16 @@ function RegisterComponent() {
         alert(message);
       }
     } catch (error) {
-      console.error(error);
+      setFailure((error as Error).message);
     }
 
-    console.log("Registration submitted:", formData);
   };
 
   return (
-    <Card className="mx-auto max-w-sm">
-      
+    <Card className="mx-auto my-8 max-w-sm">
+      <CardHeader>
+        <h1 className="text-2xl font-semibold tracking-tight">Create your account</h1>
+      </CardHeader>
       <CardContent>
         <div className="space-y-4">
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -133,13 +130,16 @@ function RegisterComponent() {
                 <Input
                   id="firstName"
                   name="firstName"
+                  autoComplete="given-name"
+                  aria-invalid={!!errors.firstName}
+                  aria-describedby={errors.firstName ? "firstName-error" : undefined}
                   className="mt-1"
                   placeholder="Enter your first name"
                   value={formData.firstName}
                   onChange={handleChange}
                 />
                 {errors.firstName && (
-                  <p className="text-sm text-red-600">{errors.firstName}</p>
+                  <p id="firstName-error" className="text-sm text-red-700">{errors.firstName}</p>
                 )}
               </div>
               <div>
@@ -152,13 +152,16 @@ function RegisterComponent() {
                 <Input
                   id="lastName"
                   name="lastName"
+                  autoComplete="family-name"
+                  aria-invalid={!!errors.lastName}
+                  aria-describedby={errors.lastName ? "lastName-error" : undefined}
                   className="mt-1"
                   placeholder="Enter your last name"
                   value={formData.lastName}
                   onChange={handleChange}
                 />
                 {errors.lastName && (
-                  <p className="text-sm text-red-600">{errors.lastName}</p>
+                  <p id="lastName-error" className="text-sm text-red-700">{errors.lastName}</p>
                 )}
               </div>
             </div>
@@ -172,6 +175,9 @@ function RegisterComponent() {
               <Input
                 id="email"
                 name="email"
+                autoComplete="email"
+                aria-invalid={!!errors.email}
+                aria-describedby={errors.email ? "email-error" : undefined}
                 type="email"
                 className="mt-1"
                 placeholder="Enter your email"
@@ -179,7 +185,7 @@ function RegisterComponent() {
                 onChange={handleChange}
               />
               {errors.email && (
-                <p className="text-sm text-red-600">{errors.email}</p>
+                <p id="email-error" className="text-sm text-red-700">{errors.email}</p>
               )}
             </div>
             <div>
@@ -192,6 +198,9 @@ function RegisterComponent() {
               <Input
                 id="password"
                 name="password"
+                autoComplete="new-password"
+                aria-invalid={!!errors.password}
+                aria-describedby={errors.password ? "password-error" : undefined}
                 type="password"
                 className="mt-1"
                 placeholder="Enter your password"
@@ -199,7 +208,7 @@ function RegisterComponent() {
                 onChange={handleChange}
               />
               {errors.password && (
-                <p className="text-sm text-red-600">{errors.password}</p>
+                <p id="password-error" className="text-sm text-red-700">{errors.password}</p>
               )}
             </div>
             <div>
@@ -212,13 +221,16 @@ function RegisterComponent() {
               <Input
                 id="dob"
                 name="dob"
+                autoComplete="bday"
+                aria-invalid={!!errors.dob}
+                aria-describedby={errors.dob ? "dob-error" : undefined}
                 type="date"
                 className="mt-1"
                 value={formData.dob}
                 onChange={handleChange}
               />
               {errors.dob && (
-                <p className="text-sm text-red-600">{errors.dob}</p>
+                <p id="dob-error" className="text-sm text-red-700">{errors.dob}</p>
               )}
             </div>
             <div>
@@ -232,7 +244,7 @@ function RegisterComponent() {
                 onValueChange={handleGenderChange}
                 value={formData.gender}
               >
-                <SelectTrigger className="mt-1">
+                <SelectTrigger aria-label="Gender" aria-invalid={!!errors.gender} aria-describedby={errors.gender ? "gender-error" : undefined} className="mt-1">
                   <SelectValue placeholder="Select your gender" />
                 </SelectTrigger>
                 <SelectContent>
@@ -241,7 +253,7 @@ function RegisterComponent() {
                 </SelectContent>
               </Select>
               {errors.gender && (
-                <p className="text-sm text-red-600">{errors.gender}</p>
+                <p id="gender-error" className="text-sm text-red-700">{errors.gender}</p>
               )}
             </div>
             <div>
@@ -254,6 +266,9 @@ function RegisterComponent() {
               <Input
                 id="phone"
                 name="phone"
+                autoComplete="tel"
+                aria-invalid={!!errors.phone}
+                aria-describedby={errors.phone ? "phone-error" : undefined}
                 type="tel"
                 className="mt-1"
                 placeholder="Enter your phone number"
@@ -261,7 +276,7 @@ function RegisterComponent() {
                 onChange={handleChange}
               />
               {errors.phone && (
-                <p className="text-sm text-red-600">{errors.phone}</p>
+                <p id="phone-error" className="text-sm text-red-700">{errors.phone}</p>
               )}
             </div>
             <div>
@@ -274,19 +289,25 @@ function RegisterComponent() {
               <Input
                 id="address"
                 name="address"
+                autoComplete="street-address"
+                aria-invalid={!!errors.address}
+                aria-describedby={errors.address ? "address-error" : undefined}
                 className="mt-1"
                 placeholder="Enter your address"
                 value={formData.address}
                 onChange={handleChange}
               />
               {errors.address && (
-                <p className="text-sm text-red-600">{errors.address}</p>
+                <p id="address-error" className="text-sm text-red-700">{errors.address}</p>
               )}
             </div>
+            {failure && (
+              <p role="alert" className="text-sm text-red-700">{failure}</p>
+            )}
             <div>
-              <ConfettiButton type="submit" className="w-full bg-black ">
+              <Button type="submit" className="w-full">
                 Register
-              </ConfettiButton>
+              </Button>
             </div>
           </form>
         </div>

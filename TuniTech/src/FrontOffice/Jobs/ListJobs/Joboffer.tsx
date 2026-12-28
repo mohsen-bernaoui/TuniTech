@@ -286,50 +286,34 @@ const handleApply = async (id) => {
       ) : currentJobs.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {currentJobs.map((job) => (
-            <Card
-              key={job._id}
-              className="border border-gray-200 rounded rounded-2xl overflow-hidden shadow-lg"
-            >
-              <CardHeader className="bg-[hsl(226_45%_16%)] text-white ">
-                <h2 className="text-xl font-semibold">
+            <Card key={job._id} className="flex flex-col">
+              <CardHeader className="gap-1 pb-3">
+                <h2 className="text-lg font-semibold leading-snug">
                   <Link to={`/jobs/${job._id}`} className="hover:underline">
                     {job.title}
                   </Link>
                 </h2>
-                <p className="text-sm">{job.company}</p>
+                <p className="text-sm text-muted-foreground">
+                  {[job.company, job.location, job.type].filter(Boolean).join(" · ")}
+                </p>
               </CardHeader>
-              <CardContent className="p-4">
-                <div className="flex flex-wrap gap-2 mb-2">
-                  <Badge
-                    variant={
-                      job.priority === "low"
-                        ? "secondary"
-                        : job.priority === "high"
-                        ? "destructive"
-                        : "default"
-                    }
-                  >
-                    {job.priority}
-                  </Badge>
-                  <Badge variant="outline">{job.location}</Badge>
-                  <Badge variant="outline">
-                    ${job.salary.toLocaleString()}
-                  </Badge>
-                  <Badge variant="outline">{job.type}</Badge>
+              <CardContent className="flex flex-1 flex-col gap-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-2xl font-bold tabular-nums">${job.salary.toLocaleString()}</p>
+                  {job.priority && (
+                    <Badge variant={job.priority === "high" ? "destructive" : "secondary"} className="capitalize">
+                      {job.priority} priority
+                    </Badge>
+                  )}
                 </div>
-                <p className="text-sm text-gray-600 mb-2">
-                  Posted on: {new Date(job.postedOn).toLocaleDateString()} - 
-                  Expires on:{" "}
-                  {job.expirationDate ? new Date(job.expirationDate).toLocaleDateString() : "not set"}
-                </p>
-                <p className="text-sm mb-2">
-                  {job.description.substring(0, 100)}...
-                </p>
-                <p className="text-sm font-semibold">
-                  Candidates applied: {numberOfCandidates(job)}
+                <p className="line-clamp-2 text-sm">{job.description}</p>
+                <p className="mt-auto text-xs text-muted-foreground">
+                  Posted {new Date(job.postedOn).toLocaleDateString()}
+                  {job.expirationDate && ` · closes ${new Date(job.expirationDate).toLocaleDateString()}`}
+                  {` · ${numberOfCandidates(job)} ${numberOfCandidates(job) === 1 ? "applicant" : "applicants"}`}
                 </p>
               </CardContent>
-              <CardFooter className="bg-gray-50 p-4 flex justify-between">
+              <CardFooter className="flex justify-between gap-2 border-t pt-4">
                 <Button onClick={() => handleApply(job._id)}>Apply Now</Button>
                 <SaveButton saved={saved.includes(job._id)} onClick={() => toggle(job._id)} />
               </CardFooter>

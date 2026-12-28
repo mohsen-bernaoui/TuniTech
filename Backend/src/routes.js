@@ -124,8 +124,19 @@ candidates.post("/", signedIn, async (req, res) => {
   res.status(201).json(await Candidate.create({ ...pick(req.body, PROFILE), userId: req.user._id }));
 });
 
+// A candidate has one stage per job applied to, and it is kept on the job.
+async function withApplications(list) {
+  const jobs = await Job.find({ "candidatesApplied.candidate": { $in: list.map((c) => c._id) } }, "title candidatesApplied");
+  return list.map((candidate) => ({
+    ...candidate.toJSON(),
+    applications: jobs.flatMap((job) => job.candidatesApplied
+      .filter((a) => a.candidate?.equals(candidate._id))
+      .map((a) => ({ jobId: job._id, title: job.title, status: a.status }))),
+  }));
+}
+
 candidates.get("/", adminOnly, async (req, res) => {
-  res.json(await Candidate.find({ archived: false }).populate("userId", WHO));
+  res.json(await withApplications(await Candidate.find({ archived: false }).populate("userId", WHO)));
 });
 
 // Before "/:id". Anyone signed in has a profile to fill in; it is stored on the first save.
@@ -141,7 +152,7 @@ candidates.put("/me", signedIn, async (req, res) => {
 candidates.get("/:id", signedIn, async (req, res) => {
   const candidate = found(await Candidate.findById(id(req.params.id)).populate("userId", WHO), "Candidate");
   if (req.user.role !== "Admin" && !candidate.userId?._id.equals(req.user._id)) fail(403, "Unauthorized");
-  res.json(candidate);
+  res.json((await withApplications([candidate]))[0]);
 });
 
 const changeCandidate = async (req, changes) =>

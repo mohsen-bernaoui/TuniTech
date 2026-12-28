@@ -1,3 +1,4 @@
+import { problem } from "@/services/api";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -5,7 +6,6 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -55,31 +55,17 @@ function LoginComponent() {
         localStorage.setItem("token", token);
         navigate("/home");
       }
-    } catch (error: any) {
-      console.error("Login error:", error);
-
-      if (error.response) {
-        if (error.response.status === 401) {
-          setError("Invalid email or password. Please try again.");
-        } else if (error.response.status === 500) {
-          setError(
-            "There was a problem with the server. Please try again later."
-          );
-        } else {
-          setError("An unexpected error occurred. Please try again.");
-        }
-      } else {
-        setError("An unexpected error occurred. Please try again.");
-      }
+    } catch (error) {
+      setError(problem(error));
     }
   };
 
   return (
     <Card className="mx-auto my-12 w-full max-w-md">
       <CardHeader>
-        <CardTitle className="text-2xl">
+        <h1 className="text-2xl font-semibold tracking-tight">
           Sign in to TuniTech
-        </CardTitle>
+        </h1>
         <CardDescription>Use the email you registered with.</CardDescription>
       </CardHeader>
       <CardContent>
@@ -90,6 +76,7 @@ function LoginComponent() {
               id="email"
               type="email"
               placeholder="m@example.com"
+              autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               aria-describedby={emailError ? "email-error" : undefined}
@@ -103,17 +90,11 @@ function LoginComponent() {
           <div className="grid gap-2">
             <div className="flex items-center">
               <Label htmlFor="password">Password</Label>
-              <button
-                type="button"
-                onClick={() => navigate("/password-recovery")}
-                className="ml-auto inline-block text-sm underline"
-              >
-                Forgot your password?
-              </button>
             </div>
             <Input
               id="password"
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               aria-describedby={passwordError ? "password-error" : undefined}
@@ -124,7 +105,7 @@ function LoginComponent() {
               </p>
             )}
           </div>
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
           <Button type="submit" className="w-full">
             Login
           </Button>

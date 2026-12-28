@@ -18,10 +18,10 @@
     --muted-foreground: 222 12% 38%;
     --accent: 224 45% 94%;
     --accent-foreground: 226 60% 22%;
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 72% 45%;
     --destructive-foreground: 210 20% 98%;
     --border: 222 22% 88%;
-    --input: 222 22% 83%;
+    --input: 220 9% 56%;
     --ring: 226 71% 45%;
     --chart-1: 226 71% 45%;
     --chart-2: 36 90% 45%;
@@ -90,5 +90,12 @@
 
   body {
     @apply bg-background text-foreground;
+  }
+}
+@layer base {
+  /* the browser default is 2.5:1 on white */
+  input::placeholder,
+  textarea::placeholder {
+    color: hsl(var(--muted-foreground));
   }
 }

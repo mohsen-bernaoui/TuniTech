@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { api, problem, type Application, type Stage } from "@/services/api";
 import { card, Empty, field, Page, STAGE_LABEL, StageBadge, useApi } from "./parts";
 
-const COLUMNS: Stage[] = ["submitted", "in review", "interview", "hired", "rejected"];
+const COLUMNS: Stage[] = ["in review", "interview", "hired", "rejected"];
 
 export default function Pipeline() {
   const { data, error, reload } = useApi<Application[]>("/Applications");
@@ -32,7 +32,7 @@ export default function Pipeline() {
   const list = data?.filter((a) => !shown || a.status === shown) ?? [];
   return (
     <Page title="Applications" intro="Move candidates forward. They are told about every change." error={error || failure} loading={!data}>
-      <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-5" role="group" aria-label="Filter by stage">
+      <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Filter by stage">
         {COLUMNS.map((stage) => (
           <button key={stage} type="button" aria-pressed={shown === stage} onClick={() => setShown(shown === stage ? "" : stage)}
             className={`${card} text-left ${shown === stage ? "ring-2 ring-gray-900 dark:ring-gray-100" : ""}`}>
@@ -59,7 +59,7 @@ export default function Pipeline() {
                   <select aria-label={`Stage for ${a.name}, ${a.jobTitle}`} className={field} value=""
                     onChange={(e) => run(api.put(`/Applications/${a.jobId}/${a.candidateId}`, { status: e.target.value }))}>
                     <option value="" disabled>Move to…</option>
-                    {COLUMNS.filter((s) => s !== "submitted" && s !== a.status).map((s) => (
+                    {COLUMNS.filter((s) => s !== a.status).map((s) => (
                       <option key={s} value={s}>{STAGE_LABEL[s]}</option>
                     ))}
                   </select>

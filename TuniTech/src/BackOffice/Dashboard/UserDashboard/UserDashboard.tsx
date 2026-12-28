@@ -17,10 +17,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { format, isWithinInterval } from "date-fns"
 import { CalendarIcon, Archive, Eye, ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from "recharts"
 import userService from "@/services/User/UserService"
 import UserProfile from "@/FrontOffice/Profile/UserProfile"
 import { DialogTrigger } from "@radix-ui/react-dialog"
+import { Bars } from "../ReportDashboard/ReportDashboard"
 
 export default function UserDashboard() {
   const [users, setUsers] = useState([])
@@ -120,20 +120,11 @@ export default function UserDashboard() {
 
   const roleData = [
     { name: "Candidates", value: users.filter((u) => u.role === "Candidate").length },
-    { name: "Users", value: users.filter((u) => u.role !== "Candidate").length },
+    { name: "Others", value: users.filter((u) => u.role !== "Candidate").length },
   ]
 
-  const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042"]
-
-  const nonApplyingPercentage = (roleData[1].value / users.length) * 100
-  const getPercentageColor = (percentage) => {
-    if (percentage <= 25) return "text-green-500"
-    if (percentage <= 75) return "text-orange-500"
-    return "text-red-500"
-  }
-
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
       <Card className="col-span-full bg-[hsl(226_45%_16%)] text-white">
         <CardHeader>
           <CardTitle className="text-2xl">User Insights</CardTitle>
@@ -196,76 +187,14 @@ export default function UserDashboard() {
           </div>
         </CardContent>
       </Card>
-      <Card className="col-span-2">
-        <CardHeader>
-          <CardTitle>Gender Distribution</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="h-[200px] w-full bg-gray-200 rounded animate-pulse" />
-          ) : (
-            <ResponsiveContainer width="100%" height={200}>
-              <PieChart>
-                <Pie
-                  data={genderData}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  outerRadius={80}
-                  fill="#8884d8"
-                  dataKey="value"
-                >
-                  {genderData.map((entry, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={COLORS[index % COLORS.length]}
-                    />
-                  ))}
-                </Pie>
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
-          )}
-        </CardContent>
-      </Card>
-      <Card className="col-span-2">
-        <CardHeader>
-          <CardTitle>User Role Distribution</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="h-[200px] w-full bg-gray-200 rounded animate-pulse" />
-          ) : (
-            <>
-              <ResponsiveContainer width="100%" height={200}>
-                <PieChart>
-                  <Pie
-                    data={roleData}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    outerRadius={80}
-                    fill="#8884d8"
-                    dataKey="value"
-                  >
-                    <Cell fill="#00C49F" />
-                    <Cell fill="#FF8042" />
-                  </Pie>
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
-              <p className="mt-4 text-center">
-                <span className={getPercentageColor(nonApplyingPercentage)}>
-                  {Number.isFinite(nonApplyingPercentage) ? nonApplyingPercentage.toFixed(0) : 0}%
-                </span>{" "}
-                of users are not applying to any job offers.
-              </p>
-            </>
-          )}
-        </CardContent>
-      </Card>
+      <div className="md:col-span-2">
+        <Bars title="Gender" rows={genderData.map((g): [string, number] => [g.name, g.value])} />
+      </div>
+      <div className="md:col-span-2">
+        <Bars title="Account type" rows={roleData.map((r): [string, number] => [r.name, r.value])} />
+      </div>
       <Card className="col-span-full">
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
           <CardTitle>Recent Users</CardTitle>
           <div className="flex items-center space-x-4">
             <div className="flex items-center">
@@ -281,7 +210,7 @@ export default function UserDashboard() {
         <CardContent>
           <div className="flex flex-wrap gap-4 mb-6">
             <Select value={roleFilter} onValueChange={setRoleFilter}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-[180px]" aria-label="Filter by role">
                 <SelectValue placeholder="Filter by role" />
               </SelectTrigger>
               <SelectContent>
@@ -291,7 +220,7 @@ export default function UserDashboard() {
               </SelectContent>
             </Select>
             <Select value={archivedFilter} onValueChange={setArchivedFilter}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-[180px]" aria-label="Filter by archive">
                 <SelectValue placeholder="Filter by archive" />
               </SelectTrigger>
               <SelectContent>
@@ -302,7 +231,7 @@ export default function UserDashboard() {
             </Select>
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" className="w-[300px] justify-start text-left font-normal">
+                <Button variant="outline" className="w-full justify-start text-left font-normal sm:w-[300px]">
                   <CalendarIcon className="mr-2 h-4 w-4" />
                   {startDate && endDate ? `${format(startDate, "dd/MM/yyyy")} - ${format(endDate, "dd/MM/yyyy")}` : <span>Select date range</span>}
                 </Button>
@@ -325,13 +254,13 @@ export default function UserDashboard() {
               </PopoverContent>
             </Popover>
             {(startDate || endDate) && (
-              <Button variant="ghost" onClick={clearDateRange} size="icon" className="text-red-500 hover:text-red-700 hover:bg-red-100">
+              <Button variant="ghost" onClick={clearDateRange} size="icon" aria-label="Clear date range" className="text-red-500 hover:text-red-700 hover:bg-red-100">
                 <X className="h-4 w-4" />
               </Button>
             )}
           </div>
           <div className="rounded-md border border-muted shadow-sm overflow-hidden">
-            <Table>
+            <Table className="max-sm:[&_tr>*:nth-child(2)]:hidden max-sm:[&_tr>*:nth-child(4)]:hidden max-sm:[&_tr>*:nth-child(5)]:hidden max-sm:[&_tr>*]:px-2">
               <TableHeader>
                 <TableRow className="hover:bg-muted/50">
                   <TableHead className="text-center">Name</TableHead>
@@ -377,6 +306,7 @@ export default function UserDashboard() {
                           <Button
                             variant="ghost"
                             size="icon"
+                            aria-label={`${user.archived ? "Restore" : "Archive"} ${user.firstName}`}
                             onClick={() => toggleArchive(user._id)}
                           >
                             <Archive className={user.archived ? "text-red-500" : "text-green-500"} />
@@ -384,7 +314,7 @@ export default function UserDashboard() {
                           
                           <Dialog>
                             <DialogTrigger asChild>
-                              <Button variant="ghost" size="icon">
+                              <Button variant="ghost" size="icon" aria-label={`View ${user.firstName}`}>
                                 <Eye className="text-blue-500" />
                               </Button>
                             </DialogTrigger>

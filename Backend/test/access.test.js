@@ -172,3 +172,20 @@ test("a signed-in user saves jobs for later, and only sees their own", async () 
   await call(eve.token, "DELETE", `/Jobs/${job._id}/save`);
   assert.deepEqual((await call(eve.token, "GET", "/Jobs/saved")).body, []);
 });
+
+test("a candidate's status is per application, one for each job they applied to", async () => {
+  const fay = await register("fay@example.com");
+  const [one, two] = await Promise.all(["Backend developer", "Frontend developer"].map(async (title) =>
+    (await call(who.admin.token, "POST", "/Jobs", { title, description: title })).body._id));
+  await call(fay.token, "POST", `/Jobs/${one}/apply`);
+  await call(fay.token, "POST", `/Jobs/${two}/apply`);
+
+  const listed = (await call(who.admin.token, "GET", "/Candidates")).body.find((c) => c.userId.email === "fay@example.com");
+  await call(who.admin.token, "PUT", `/Applications/${one}/${listed._id}`, { status: "hired" });
+  await call(who.admin.token, "PUT", `/Applications/${two}/${listed._id}`, { status: "rejected" });
+
+  const stages = (candidate) => candidate.applications.map((a) => `${a.title}: ${a.status}`).sort();
+  const expected = ["Backend developer: hired", "Frontend developer: rejected"];
+  assert.deepEqual(stages((await call(who.admin.token, "GET", "/Candidates")).body.find((c) => c._id === listed._id)), expected);
+  assert.deepEqual(stages((await call(fay.token, "GET", `/Candidates/${listed._id}`)).body), expected);
+});
